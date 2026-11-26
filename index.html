@@ -33,33 +33,109 @@
             --accent-glow: rgba(16, 185, 129, 0.24);
         }
 
-        body {
+        /* Lock viewport horizontally so scrollbars never appear or toggle */
+        html, body {
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
             background-color: #050811;
             color: #f8fafc;
             -webkit-tap-highlight-color: transparent;
-            overflow-x: hidden;
+            overscroll-behavior-x: none;
         }
 
-        /* Ambient Dynamic Background Glow */
+        /* Tabular numerals prevent digit-width jitter on live updates */
+        .tabular-nums-strict {
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: "tnum" 1, "zero" 1;
+        }
+
+        /* Isolated Fixed Ambient Backdrop (GPU opacity only, zero layout impact) */
+        .ambient-backdrop {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+            contain: strict;
+        }
+
         .ambient-orb {
-            background: radial-gradient(circle at 50% 22%, var(--accent-glow), transparent 68%);
-            transition: background 0.5s ease;
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 20%, var(--accent-glow), transparent 68%);
+            opacity: 0.9;
+            will-change: opacity;
+            transition: opacity 0.35s ease;
         }
 
-        /* Sleek Glassmorphic Surface */
+        /* Sleek Glassmorphic Surface with Layout/Paint Containment */
         .glass-card {
-            background: rgba(15, 23, 42, 0.68);
+            background: rgba(15, 23, 42, 0.72);
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
             border: 1px solid rgba(255, 255, 255, 0.08);
             box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.55);
         }
 
+        .contain-card {
+            contain: layout paint;
+            overflow: hidden;
+        }
+
+        /* Isolated Fixed Modal / Drawer Layers (GPU opacity + translate3d only) */
+        .modal-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            background-color: rgba(2, 6, 23, 0.82);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            contain: layout paint;
+        }
+
+        .modal-layer.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-sheet {
+            width: 100%;
+            max-width: 480px;
+            transform: translate3d(0, 100%, 0);
+            transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform;
+        }
+
+        .modal-layer.is-open .modal-sheet {
+            transform: translate3d(0, 0, 0);
+        }
+
+        .modal-dialog-card {
+            width: calc(100% - 2rem);
+            max-width: 440px;
+            margin-bottom: 1.25rem;
+            transform: translate3d(0, 24px, 0);
+            transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform;
+        }
+
+        .modal-layer.is-open .modal-dialog-card {
+            transform: translate3d(0, 0, 0);
+        }
+
         /* Custom Range Input */
         input[type="range"] {
             -webkit-appearance: none;
             appearance: none;
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.12);
             height: 6px;
             border-radius: 999px;
             outline: none;
@@ -74,12 +150,7 @@
             background: var(--accent);
             cursor: pointer;
             border: 2px solid #ffffff;
-            box-shadow: 0 0 12px var(--accent-glow);
-            transition: transform 0.15s ease, background 0.25s ease;
-        }
-
-        input[type="range"]::-webkit-slider-thumb:active {
-            transform: scale(1.18);
+            box-shadow: 0 0 10px var(--accent-glow);
         }
 
         .gauge-arc {
@@ -99,642 +170,662 @@
         }
     </style>
 </head>
-<body class="min-h-screen font-sans antialiased selection:bg-emerald-500/30 flex flex-col items-center justify-start sm:py-5">
+<body class="font-sans antialiased selection:bg-emerald-500/30 flex flex-col items-center justify-center sm:py-4 min-h-[100dvh]">
 
-    <!-- Dynamic Ambient Glow -->
-    <div id="ambientBg" class="fixed inset-0 pointer-events-none ambient-orb z-0"></div>
+    <!-- Isolated Fixed Ambient Backdrop (Zero Layout Thrash) -->
+    <div class="ambient-backdrop" aria-hidden="true">
+        <div id="ambientOrb" class="ambient-orb"></div>
+    </div>
 
-    <!-- App Viewport Container (max-width: 460px on desktop, full-bleed native feel on mobile) -->
-    <main class="relative z-10 w-full max-w-[460px] min-h-screen sm:min-h-[820px] sm:rounded-[2.25rem] sm:border sm:border-white/10 bg-slate-950/85 backdrop-blur-2xl shadow-2xl flex flex-col justify-between overflow-hidden">
+    <!-- =================================================================== -->
+    <!-- APP SHELL (Locked Viewport Height on Mobile & Fixed Card on Desktop) -->
+    <!-- =================================================================== -->
+    <main class="relative z-10 w-full max-w-[480px] h-[100dvh] sm:h-[860px] sm:max-h-[94dvh] sm:rounded-[2.25rem] sm:border sm:border-white/10 bg-slate-950/88 backdrop-blur-2xl shadow-2xl flex flex-col overflow-hidden">
 
         <!-- =============================================================== -->
-        <!-- COMPACT HEADER                                                  -->
+        <!-- LOCKED HEADER (Fixed 64px Height)                               -->
         <!-- =============================================================== -->
-        <header class="px-4 pt-4 pb-3 flex items-center justify-between border-b border-white/5 gap-2">
+        <header class="h-16 shrink-0 px-4 flex items-center justify-between border-b border-white/5 gap-2 contain-card">
             <div class="flex items-center gap-2.5 min-w-0">
                 <div id="brandBadge" class="w-9 h-9 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0 transition-colors duration-300">
-                    <i data-lucide="Audio-waveform" id="brandIcon" class="w-5 h-5 text-emerald-400 transition-colors duration-300"></i>
+                    <i data-lucide="audio-waveform" id="brandIcon" class="w-5 h-5 text-emerald-400 transition-colors duration-300"></i>
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
                         <h1 class="text-sm font-extrabold tracking-tight text-white truncate">SonicSense</h1>
                         <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-white/5 text-slate-400 border border-white/5">v2</span>
                     </div>
-                    <div class="flex items-center gap-1.5 mt-0.5">
+                    <div class="flex items-center gap-1.5 mt-0.5 h-4">
                         <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0 transition-colors"></span>
-                        <span id="statusLabel" class="text-[11px] font-medium text-slate-400 truncate">Standby</span>
+                        <span id="statusLabel" class="text-[11px] font-medium text-slate-400 truncate tabular-nums-strict">Standby</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Right Utility Icons + Saved Spots Pill -->
+            <!-- Right Utility Controls (No Horizontal Overflow) -->
             <div class="flex items-center gap-1.5 shrink-0">
-                <!-- Wake Lock Toggle -->
-                <button id="wakeLockBtn" title="Keep Screen Awake" aria-label="Keep Screen Awake" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-400 transition">
-                    <i data-lucide="sun-dim" id="wakeLockIcon" class="w-4 h-4"></i>
+                <button id="wakeLockBtn" type="button" title="Keep Screen Awake" aria-label="Keep Screen Awake" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 flex items-center justify-center transition-colors">
+                    <i data-lucide="sun-dim" class="w-4 h-4"></i>
                 </button>
 
-                <!-- Scale Reference Drawer Button -->
-                <button id="openScaleBtn" title="Noise Reference Scale" aria-label="Noise Reference Scale" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-300 transition">
+                <button id="openScaleBtn" type="button" title="Noise Reference Scale" aria-label="Noise Reference Scale" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 flex items-center justify-center transition-colors">
                     <i data-lucide="layers" class="w-4 h-4"></i>
                 </button>
 
-                <!-- Settings / Calibration Drawer Button -->
-                <button id="openSettingsBtn" title="Audio & Calibration Settings" aria-label="Audio & Calibration Settings" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-300 transition relative">
+                <button id="openSettingsBtn" type="button" title="Audio & Calibration Settings" aria-label="Audio & Calibration Settings" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 flex items-center justify-center transition-colors">
                     <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
                 </button>
 
-                <!-- Saved Spots (GeoJSON Logbook) Pill -->
-                <button id="openLogbookBtn" class="px-2.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 border border-emerald-500/30 text-emerald-300 transition flex items-center gap-1.5 text-xs font-bold">
-                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
-                    <span id="spotCountBadge" class="font-mono">0</span>
+                <button id="openLogbookBtn" type="button" class="h-9 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 flex items-center gap-1.5 text-xs font-bold transition-colors">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span id="spotCountBadge" class="font-mono tabular-nums-strict min-w-[1ch] text-center">0</span>
                 </button>
             </div>
         </header>
 
-        <!-- Non-Blocking Toast / Status Banner -->
-        <div id="toastBanner" class="hidden mx-4 mt-2.5 px-3.5 py-2.5 rounded-2xl bg-slate-900/95 border border-white/15 text-slate-200 text-xs flex items-center justify-between gap-2 shadow-lg">
+        <!-- Non-Layout-Shifting Floating Toast Overlay -->
+        <div id="toastBanner" class="pointer-events-none opacity-0 transition-opacity duration-200 absolute top-[68px] left-4 right-4 z-30 px-3.5 py-2.5 rounded-2xl bg-slate-900/95 border border-white/15 text-slate-200 text-xs flex items-center justify-between gap-2 shadow-xl">
             <div class="flex items-center gap-2 min-w-0">
-                <i data-lucide="info" id="toastIcon" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                <i data-lucide="info" class="w-4 h-4 text-emerald-400 shrink-0"></i>
                 <p id="toastText" class="leading-snug truncate">Ready</p>
             </div>
-            <button id="closeToastBtn" class="text-slate-400 hover:text-white p-0.5 shrink-0">
+            <button id="closeToastBtn" type="button" class="text-slate-400 hover:text-white p-0.5 shrink-0">
                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
             </button>
         </div>
 
         <!-- =============================================================== -->
-        <!-- MAIN SCROLLABLE BODY                                            -->
+        <!-- MAIN SCROLLABLE CONTENT (Strict Fixed-Height Cards)             -->
         <!-- =============================================================== -->
-        <div class="px-4 py-3.5 space-y-3 flex-1 overflow-y-auto no-scrollbar">
+        <div class="px-4 py-3 space-y-2.5 flex-1 overflow-y-auto overflow-x-hidden no-scrollbar">
 
-            <!-- 1. PRIMARY 240° SVG RADIAL GAUGE CARD -->
-            <section class="glass-card rounded-3xl p-4 relative overflow-hidden">
-                <!-- Top Micro Badges inside Gauge Card -->
-                <div class="flex items-center justify-between mb-1">
-                    <button id="quickWeightingToggle" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-mono font-bold text-slate-300 flex items-center gap-1 transition">
-                        <span id="weightingBadgeText">dBA</span>
-                        <span id="calibMiniTag" class="text-slate-500">• 0dB</span>
+            <!-- 1. PRIMARY 240° SVG RADIAL GAUGE CARD (Fixed Height: 246px) -->
+            <section class="glass-card contain-card rounded-3xl p-3.5 h-[246px] flex flex-col justify-between relative">
+                <!-- Top Micro Bar: Fixed Height 26px -->
+                <div class="h-[26px] flex items-center justify-between gap-2 shrink-0">
+                    <button id="quickWeightingToggle" type="button" class="h-[26px] px-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-mono font-bold text-slate-300 flex items-center gap-1 shrink-0 tabular-nums-strict transition-colors">
+                        <span id="weightingBadgeText" class="w-[3ch] text-left">dBA</span>
+                        <span id="calibMiniTag" class="text-slate-400 w-[6ch] text-right">+0dB</span>
                     </button>
 
-                    <!-- Acoustic Fingerprint Pill -->
-                    <div id="fingerprintPill" class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[10px] font-semibold text-slate-300 flex items-center gap-1.5">
-                        <span id="fingerprintDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                        <span id="fingerprintText">Balanced Ambient</span>
+                    <!-- Acoustic Fingerprint Pill (Fixed Width Max + Truncate) -->
+                    <div id="fingerprintPill" class="h-[26px] w-[178px] px-2.5 rounded-lg bg-white/5 border border-white/10 text-[10px] font-semibold text-slate-300 flex items-center justify-end gap-1.5 shrink-0 overflow-hidden">
+                        <span id="fingerprintDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0 transition-colors duration-300"></span>
+                        <span id="fingerprintText" class="truncate">Balanced Ambient</span>
                     </div>
                 </div>
 
-                <!-- Hold Indicator Overlay -->
-                <div id="holdOverlayPill" class="hidden absolute top-12 right-4 px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[10px] font-bold uppercase tracking-wider">
+                <!-- Hold Frozen Badge (Absolute Overlay — Zero Layout Shift) -->
+                <div id="holdOverlayPill" class="hidden absolute top-11 right-3.5 z-10 px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[10px] font-bold uppercase tracking-wider">
                     Hold Frozen
                 </div>
 
-                <!-- 240° Radial Gauge SVG -->
-                <div class="relative flex flex-col items-center justify-center mt-1">
-                    <svg viewBox="0 0 260 182" class="w-full max-w-[265px] overflow-visible">
+                <!-- 240° Radial Gauge Container (Fixed Height 166px, Overflow Hidden) -->
+                <div class="relative h-[166px] w-full flex items-center justify-center overflow-hidden shrink-0">
+                    <svg viewBox="0 0 260 196" class="w-[248px] h-[166px] block overflow-hidden select-none">
                         <defs>
-                            <filter id="arcGlow" x="-20%" y="-20%" width="140%" height="140%">
-                                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                            <filter id="arcGlow" x="-15%" y="-15%" width="130%" height="130%">
+                                <feGaussianBlur stdDeviation="3" result="blur" />
                                 <feComposite in="SourceGraphic" in2="blur" operator="over" />
                             </filter>
                         </defs>
 
-                        <!-- Outer Subtle 30s Snapshot Capture Ring (Visible during 30s capture) -->
+                        <!-- Outer 30s Snapshot Capture Ring (R=118, Center 130,124 => 494.3px) -->
                         <path id="captureTrackArc"
-                              class="hidden"
-                              d="M 24.3 171 A 122 122 0 1 1 235.7 171"
+                              class="opacity-0 transition-opacity duration-200"
+                              d="M 27.8 183 A 118 118 0 1 1 232.2 183"
                               fill="none"
-                              stroke="rgba(56, 189, 248, 0.14)"
+                              stroke="rgba(56, 189, 248, 0.16)"
                               stroke-width="4"
                               stroke-linecap="round" />
                         <path id="captureProgressArc"
-                              class="hidden capture-ring"
-                              d="M 24.3 171 A 122 122 0 1 1 235.7 171"
+                              class="opacity-0 capture-ring transition-opacity duration-200"
+                              d="M 27.8 183 A 118 118 0 1 1 232.2 183"
                               fill="none"
                               stroke="#38bdf8"
                               stroke-width="4"
                               stroke-linecap="round"
-                              stroke-dasharray="511"
-                              stroke-dashoffset="511" />
+                              stroke-dasharray="494.3"
+                              stroke-dashoffset="494.3" />
 
-                        <!-- Main Gauge Background Track (Radius 108, 240 deg = 452.4px) -->
-                        <path d="M 36.5 164 A 108 108 0 1 1 223.5 164"
+                        <!-- Main Gauge Background Track (R=104, Center 130,124 => 435.6px) -->
+                        <path d="M 39.9 176 A 104 104 0 1 1 220.1 176"
                               fill="none"
                               stroke="rgba(255,255,255,0.08)"
-                              stroke-width="15"
+                              stroke-width="14"
                               stroke-linecap="round" />
 
-                        <!-- Scale Labels -->
-                        <text x="22" y="180" fill="#64748b" font-size="10" font-family="JetBrains Mono" text-anchor="middle">20</text>
-                        <text x="38" y="72" fill="#64748b" font-size="10" font-family="JetBrains Mono" text-anchor="middle">45</text>
-                        <text x="130" y="19" fill="#64748b" font-size="10" font-family="JetBrains Mono" text-anchor="middle">70</text>
-                        <text x="222" y="72" fill="#64748b" font-size="10" font-family="JetBrains Mono" text-anchor="middle">95</text>
-                        <text x="238" y="180" fill="#64748b" font-size="10" font-family="JetBrains Mono" text-anchor="middle">120</text>
+                        <!-- Internal Scale Tick Labels -->
+                        <text x="26" y="191" fill="#64748b" font-size="10" font-family="JetBrains Mono" text-anchor="middle">20</text>
+                        <text x="58" y="82" fill="#64748b" font-size="10" font-family="JetBrains Mono" text-anchor="middle">45</text>
+                        <text x="130" y="43" fill="#64748b" font-size="10" font-family="JetBrains Mono" text-anchor="middle">70</text>
+                        <text x="202" y="82" fill="#64748b" font-size="10" font-family="JetBrains Mono" text-anchor="middle">95</text>
+                        <text x="234" y="191" fill="#64748b" font-size="10" font-family="JetBrains Mono" text-anchor="middle">120</text>
 
                         <!-- Active Value Arc -->
                         <path id="gaugeActiveArc"
                               class="gauge-arc"
-                              d="M 36.5 164 A 108 108 0 1 1 223.5 164"
+                              d="M 39.9 176 A 104 104 0 1 1 220.1 176"
                               fill="none"
                               stroke="#10b981"
-                              stroke-width="15"
+                              stroke-width="14"
                               stroke-linecap="round"
                               filter="url(#arcGlow)"
-                              stroke-dasharray="452.4"
-                              stroke-dashoffset="452.4" />
+                              stroke-dasharray="435.6"
+                              stroke-dashoffset="435.6" />
 
                         <!-- Peak Marker Dot -->
-                        <circle id="peakMarkerDot" cx="36.5" cy="164" r="4.5" fill="#f8fafc" class="opacity-85 transition-all duration-150" />
+                        <circle id="peakMarkerDot" cx="39.9" cy="176" r="4.5" fill="#f8fafc" class="opacity-85" />
                     </svg>
 
-                    <!-- Digital Readout Center -->
-                    <div class="absolute bottom-2 flex flex-col items-center text-center">
-                        <span id="tierZoneBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-1 transition-colors duration-300">
+                    <!-- Digital Readout Center (Fixed Width & Tabular Numerals) -->
+                    <div class="absolute bottom-1.5 flex flex-col items-center text-center pointer-events-none">
+                        <span id="tierZoneBadge" class="h-[20px] px-2.5 inline-flex items-center justify-center rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-1 transition-colors duration-300 whitespace-nowrap">
                             Quiet Zone
                         </span>
-                        <div class="flex items-baseline justify-center">
-                            <span id="dbReadout" class="font-mono text-6xl font-extrabold tracking-tighter text-white leading-none">--</span>
-                            <span id="dbUnitLabel" class="font-mono text-base font-bold text-slate-400 ml-1">dBA</span>
+                        <div class="flex items-baseline justify-center h-[56px]">
+                            <span id="dbReadout" class="font-mono tabular-nums-strict text-[54px] font-extrabold tracking-tight text-white leading-none w-[3.1ch] text-right">--</span>
+                            <span id="dbUnitLabel" class="font-mono text-sm font-bold text-slate-400 ml-1.5 w-[3.2ch] text-left">dBA</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Active 30s Snapshot Countdown Banner (Shown when capturing a 30s Spot) -->
-                <div id="captureCountdownBar" class="hidden mt-2 pt-2.5 border-t border-sky-500/20 flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping shrink-0"></span>
-                        <span id="captureCountdownText" class="text-xs font-semibold text-sky-300 truncate">Capturing 30s Avg: 30s left...</span>
+                <!-- Dedicated Fixed 24px Bottom Slot inside Gauge Card (Zero Shift when 30s Capture Starts) -->
+                <div class="h-[24px] flex items-center justify-between shrink-0">
+                    <!-- Idle Hint (Shown when not capturing) -->
+                    <div id="gaugeIdleFooter" class="w-full flex items-center justify-between text-[10px] text-slate-500 font-mono">
+                        <span>Range: 20–120 dB SPL</span>
+                        <span id="rawModeHint">Raw Uncompressed Stream</span>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button id="finishCaptureEarlyBtn" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-[11px] font-bold text-sky-200 transition">
-                            Save Now
-                        </button>
-                        <button id="cancelCaptureBtn" class="p-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400">
-                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                        </button>
+
+                    <!-- Active 30s Capture Controls (Replaces idle text inside the exact same 24px box) -->
+                    <div id="captureCountdownBar" class="hidden w-full flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
+                            <span id="captureCountdownText" class="text-[11px] font-semibold text-sky-300 truncate tabular-nums-strict">Capturing 30s: 30s left</span>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button id="finishCaptureEarlyBtn" type="button" class="h-[22px] px-2 rounded-md bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-[10px] font-bold text-sky-200 transition-colors">
+                                Save Now
+                            </button>
+                            <button id="cancelCaptureBtn" type="button" aria-label="Cancel 30s Capture" class="h-[22px] w-[22px] rounded-md bg-white/5 hover:bg-white/10 text-slate-400 flex items-center justify-center">
+                                <i data-lucide="x" class="w-3 h-3"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            <!-- 2. SMART CONTEXT & HEARING STRIP (Compact 2-Column Grid) -->
-            <section class="grid grid-cols-2 gap-2.5">
-                <!-- Card A: Sounds Like & Vibe / Workability Score -->
-                <div class="glass-card rounded-2xl p-3.5 flex flex-col justify-between">
-                    <div class="flex items-center justify-between gap-1.5">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sounds Like</span>
-                        <span id="equivEmoji" class="text-xl leading-none">🍃</span>
+            <!-- 2. SMART CONTEXT & HEARING STRIP (Locked 2-Column Grid, Fixed Height: 118px) -->
+            <section class="grid grid-cols-2 gap-2.5 h-[118px] shrink-0">
+                <!-- Card A: Sounds Like & Vibe Score (Fixed 118px Height) -->
+                <div class="glass-card contain-card rounded-2xl p-3 h-[118px] flex flex-col justify-between">
+                    <div class="h-5 flex items-center justify-between gap-1.5 shrink-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Sounds Like</span>
+                        <span id="equivEmoji" class="text-lg leading-none shrink-0">🍃</span>
                     </div>
-                    <div class="my-1.5">
-                        <h2 id="equivTitle" class="text-xs font-bold text-white leading-snug line-clamp-2">Rustling Leaves & Whisper</h2>
+                    <!-- Fixed 34px 2-line slot prevents height jumping -->
+                    <div class="h-[34px] flex items-center overflow-hidden">
+                        <h2 id="equivTitle" class="text-xs font-bold text-white leading-[16px] line-clamp-2">Rustling Leaves &amp; Whisper</h2>
                     </div>
-                    <div class="pt-2 border-t border-white/5 flex items-center justify-between gap-1">
-                        <span class="text-[10px] text-slate-400">Vibe</span>
-                        <span id="vibeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 truncate">
+                    <div class="h-[24px] pt-1.5 border-t border-white/5 flex items-center justify-between gap-1 shrink-0">
+                        <span class="text-[10px] text-slate-400 shrink-0">Vibe</span>
+                        <span id="vibeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 truncate max-w-[115px] transition-colors duration-300">
                             Deep Focus
                         </span>
                     </div>
                 </div>
 
-                <!-- Card B: NIOSH Safe Exposure & Cumulative Session Dose -->
-                <div class="glass-card rounded-2xl p-3.5 flex flex-col justify-between">
-                    <div class="flex items-center justify-between gap-1">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">NIOSH Limit</span>
-                        <i data-lucide="shield-check" id="nioshIcon" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                <!-- Card B: NIOSH Safe Exposure & Session Dose (Fixed 118px Height) -->
+                <div class="glass-card contain-card rounded-2xl p-3 h-[118px] flex flex-col justify-between">
+                    <div class="h-5 flex items-center justify-between gap-1 shrink-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">NIOSH Limit</span>
+                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
                     </div>
-                    <div class="my-1.5">
-                        <div id="safeTimeText" class="font-mono text-sm font-extrabold text-white leading-tight">Unlimited</div>
-                        <p id="safeSubText" class="text-[10px] text-slate-400 mt-0.5">&lt;80 dB safe all day</p>
+                    <!-- Fixed 34px slot with single-line truncated subtext -->
+                    <div class="h-[34px] flex flex-col justify-center overflow-hidden">
+                        <div id="safeTimeText" class="font-mono tabular-nums-strict text-xs font-extrabold text-white leading-tight truncate">Unlimited (&lt;80 dB)</div>
+                        <p id="safeSubText" class="text-[10px] text-slate-400 leading-tight truncate mt-0.5">Safe all day</p>
                     </div>
-                    <div class="pt-2 border-t border-white/5">
-                        <div class="flex items-center justify-between text-[10px] mb-1">
-                            <span class="text-slate-400">Session Dose</span>
-                            <span id="dosePctText" class="font-mono font-bold text-slate-200">0.0%</span>
+                    <div class="h-[24px] pt-1 border-t border-white/5 flex flex-col justify-end shrink-0">
+                        <div class="flex items-center justify-between text-[10px] leading-none mb-1">
+                            <span class="text-slate-400">Dose</span>
+                            <span id="dosePctText" class="font-mono tabular-nums-strict font-bold text-slate-200 w-[6ch] text-right">0.0%</span>
                         </div>
                         <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                            <div id="doseProgressBar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            <div id="doseProgressBar" class="h-full bg-emerald-400 rounded-full transition-[width,background-color] duration-300" style="width: 0%"></div>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- 3. COMPACT VISUALIZER & STATS CARD -->
-            <section class="glass-card rounded-3xl p-3.5">
-                <!-- Toggle Tabs (32-Band Spectrum vs 30s Rolling History) + Hold/Reset -->
-                <div class="flex items-center justify-between gap-2 mb-2.5">
-                    <div class="inline-flex p-0.5 rounded-xl bg-slate-950/80 border border-white/10">
-                        <button id="tabSpectrumBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 text-white transition">
+            <!-- 3. VISUALIZER & LIVE STATS CARD (Fixed Height: 186px) -->
+            <section class="glass-card contain-card rounded-3xl p-3.5 h-[186px] flex flex-col justify-between">
+                <!-- Top Controls Row: Fixed 28px -->
+                <div class="h-7 flex items-center justify-between gap-2 shrink-0">
+                    <div class="inline-flex p-0.5 rounded-xl bg-slate-950/80 border border-white/10 h-7 items-center">
+                        <button id="tabSpectrumBtn" type="button" class="h-6 px-2.5 rounded-lg text-[11px] font-semibold bg-white/10 text-white transition-colors">
                             Spectrum
                         </button>
-                        <button id="tabHistoryBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">
+                        <button id="tabHistoryBtn" type="button" class="h-6 px-2.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-colors">
                             30s History
                         </button>
                     </div>
 
-                    <div class="flex items-center gap-1.5">
-                        <button id="holdBtn" disabled class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-40 border border-white/10 text-[11px] font-semibold text-slate-200 flex items-center gap-1 transition">
-                            <i data-lucide="pause" class="w-3 h-3"></i>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button id="holdBtn" type="button" disabled class="h-7 w-[72px] rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-40 border border-white/10 text-[11px] font-semibold text-slate-200 flex items-center justify-center gap-1 transition-colors">
+                            <i data-lucide="pause" class="w-3 h-3 shrink-0"></i>
                             <span id="holdBtnLabel">Hold</span>
                         </button>
-                        <button id="resetStatsBtn" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-300 flex items-center gap-1 transition">
-                            <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                        <button id="resetStatsBtn" type="button" class="h-7 px-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-300 flex items-center justify-center gap-1 transition-colors">
+                            <i data-lucide="rotate-ccw" class="w-3 h-3 shrink-0"></i>
                             <span>Reset</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Crisp HiDPI Canvas Container -->
-                <div class="w-full h-20 rounded-2xl bg-slate-950/75 border border-white/5 p-2 overflow-hidden">
+                <!-- Crisp HiDPI Canvas Container (Fixed 76px Height) -->
+                <div class="w-full h-[76px] rounded-2xl bg-slate-950/75 border border-white/5 p-2 overflow-hidden shrink-0">
                     <canvas id="visualizerCanvas" class="w-full h-full block"></canvas>
                 </div>
 
-                <!-- Live Stats Row: Min | 30s Avg | Peak -->
-                <div class="grid grid-cols-3 gap-2 mt-2.5 pt-2.5 border-t border-white/5 text-center">
-                    <div>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Min</span>
-                        <span id="statMin" class="font-mono text-sm font-bold text-emerald-400">--</span>
-                        <span class="text-[10px] text-slate-500 font-mono">dB</span>
+                <!-- Live Stats Row: Min | 30s Avg | Peak (Fixed 42px Height, Tabular Nums) -->
+                <div class="grid grid-cols-3 gap-2 h-[42px] pt-1.5 border-t border-white/5 text-center items-center shrink-0">
+                    <div class="overflow-hidden">
+                        <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block leading-none mb-1">Min</span>
+                        <div class="font-mono tabular-nums-strict text-xs font-bold leading-none">
+                            <span id="statMin" class="text-emerald-400 inline-block w-[4.2ch] text-right">--</span>
+                            <span class="text-[10px] text-slate-500 ml-0.5">dB</span>
+                        </div>
                     </div>
-                    <div class="border-x border-white/5">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">30s Avg</span>
-                        <span id="statAvg30" class="font-mono text-sm font-bold text-sky-400">--</span>
-                        <span class="text-[10px] text-slate-500 font-mono">dB</span>
+                    <div class="border-x border-white/5 overflow-hidden">
+                        <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block leading-none mb-1">30s Avg</span>
+                        <div class="font-mono tabular-nums-strict text-xs font-bold leading-none">
+                            <span id="statAvg30" class="text-sky-400 inline-block w-[4.5ch] text-right">--</span>
+                            <span class="text-[10px] text-slate-500 ml-0.5">dB</span>
+                        </div>
                     </div>
-                    <div>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Peak</span>
-                        <span id="statPeak" class="font-mono text-sm font-bold text-rose-400">--</span>
-                        <span class="text-[10px] text-slate-500 font-mono">dB</span>
+                    <div class="overflow-hidden">
+                        <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block leading-none mb-1">Peak</span>
+                        <div class="font-mono tabular-nums-strict text-xs font-bold leading-none">
+                            <span id="statPeak" class="text-rose-400 inline-block w-[4.2ch] text-right">--</span>
+                            <span class="text-[10px] text-slate-500 ml-0.5">dB</span>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            <!-- 4. SIMULATE / DEMO PRESET STRIP (Clean Horizontal Pills for Testing or Non-Mic Preview) -->
-            <section class="glass-card rounded-2xl px-3.5 py-2.5">
-                <div class="flex items-center justify-between mb-1.5">
+            <!-- 4. SIMULATE / DEMO PRESETS (Clean 3x2 Grid — ZERO Horizontal Scrollbar) -->
+            <section class="glass-card contain-card rounded-2xl p-3">
+                <div class="h-4 flex items-center justify-between mb-2">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                        <i data-lucide="sparkles" class="w-3 h-3 text-indigo-400"></i>
-                        Test / Simulate Environment
+                        <i data-lucide="sparkles" class="w-3 h-3 text-indigo-400 shrink-0"></i>
+                        <span>Simulate / Demo Presets</span>
                     </span>
-                    <span id="simActiveTag" class="hidden text-[10px] font-mono font-semibold text-indigo-300">Demo Active</span>
+                    <span id="simActiveTag" class="opacity-0 text-[10px] font-mono font-semibold text-indigo-300 transition-opacity">Demo Active</span>
                 </div>
-                <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                    <button data-sim-db="28" class="sim-chip shrink-0 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium text-slate-200 transition">🍃 Whisper 28</button>
-                    <button data-sim-db="40" class="sim-chip shrink-0 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium text-slate-200 transition">📚 Library 40</button>
-                    <button data-sim-db="62" class="sim-chip shrink-0 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium text-slate-200 transition">☕ Cafe 62</button>
-                    <button data-sim-db="76" class="sim-chip shrink-0 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium text-slate-200 transition">🚗 Street 76</button>
-                    <button data-sim-db="88" class="sim-chip shrink-0 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium text-slate-200 transition">🚇 Subway 88</button>
-                    <button data-sim-db="106" class="sim-chip shrink-0 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium text-slate-200 transition">🎸 Concert 106</button>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" data-sim-db="28" class="sim-chip h-8 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium text-slate-200 flex items-center justify-center gap-1 truncate transition-colors">
+                        <span>🍃</span><span class="truncate">Whisper</span>
+                    </button>
+                    <button type="button" data-sim-db="42" class="sim-chip h-8 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium text-slate-200 flex items-center justify-center gap-1 truncate transition-colors">
+                        <span>📚</span><span class="truncate">Library</span>
+                    </button>
+                    <button type="button" data-sim-db="62" class="sim-chip h-8 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium text-slate-200 flex items-center justify-center gap-1 truncate transition-colors">
+                        <span>☕</span><span class="truncate">Cozy Cafe</span>
+                    </button>
+                    <button type="button" data-sim-db="86" class="sim-chip h-8 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium text-slate-200 flex items-center justify-center gap-1 truncate transition-colors">
+                        <span>🚇</span><span class="truncate">Subway</span>
+                    </button>
+                    <button type="button" data-sim-db="102" class="sim-chip h-8 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium text-slate-200 flex items-center justify-center gap-1 truncate transition-colors">
+                        <span>🎸</span><span class="truncate">Concert</span>
+                    </button>
+                    <button type="button" data-sim-db="112" class="sim-chip h-8 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium text-slate-200 flex items-center justify-center gap-1 truncate transition-colors">
+                        <span>🚨</span><span class="truncate">Siren</span>
+                    </button>
                 </div>
             </section>
         </div>
 
         <!-- =============================================================== -->
-        <!-- PRIMARY BOTTOM ACTION BAR                                       -->
+        <!-- ROCK-STEADY LOCKED BOTTOM ACTION BAR (Fixed 72px Height)        -->
         <!-- =============================================================== -->
-        <footer class="px-4 py-3.5 bg-slate-950/95 border-t border-white/10 flex items-center gap-2.5">
-            <!-- Start / Stop Live Mic Button -->
-            <button id="primaryMicBtn" class="flex-1 py-3.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition-all">
-                <i data-lucide="mic" class="w-4 h-4"></i>
-                <span>Start Live Mic</span>
+        <footer class="h-[72px] shrink-0 px-4 bg-slate-950/95 border-t border-white/10 flex items-center gap-2.5 contain-card">
+            <button id="primaryMicBtn" type="button" class="flex-1 h-12 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition-colors">
+                <span id="primaryMicIconWrap" class="flex items-center justify-center shrink-0">
+                    <i data-lucide="mic" class="w-4 h-4"></i>
+                </span>
+                <span id="primaryMicLabel" class="truncate">Start Live Mic</span>
             </button>
 
-            <!-- Log 30s Spot Button -->
-            <button id="logSpotBtn" class="py-3.5 px-4 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 active:scale-[0.98] border border-sky-400/35 text-sky-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shrink-0">
-                <i data-lucide="map-pin-plus" class="w-4 h-4 text-sky-400"></i>
+            <button id="logSpotBtn" type="button" class="h-12 px-4 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shrink-0 transition-colors">
+                <i data-lucide="map-pin-plus" class="w-4 h-4 text-sky-400 shrink-0"></i>
                 <span>Log 30s Spot</span>
             </button>
         </footer>
-
-        <!-- =============================================================== -->
-        <!-- MODAL 1: BUFFER CHOICE PROMPT (>=30s Already Buffered)          -->
-        <!-- =============================================================== -->
-        <div id="bufferChoiceModal" class="hidden fixed sm:absolute inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-end justify-center p-4">
-            <div class="w-full bg-slate-900 border border-white/15 rounded-3xl p-5 shadow-2xl space-y-4">
-                <div class="flex items-start justify-between">
-                    <div>
-                        <h3 class="text-base font-bold text-white">30-Second Buffer Ready</h3>
-                        <p class="text-xs text-slate-400 mt-0.5">You already have 30+ seconds of continuous readings.</p>
-                    </div>
-                    <button id="closeBufferChoiceBtn" class="p-1.5 rounded-xl bg-white/5 text-slate-400 hover:text-white">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-                <div class="grid grid-cols-1 gap-2.5">
-                    <button id="useExistingBufferBtn" class="w-full py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition">
-                        <i data-lucide="zap" class="w-4 h-4"></i>
-                        Use Last 30s Buffer Immediately
-                    </button>
-                    <button id="runFreshCountdownBtn" class="w-full py-3 px-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 font-semibold text-xs flex items-center justify-center gap-2 transition">
-                        <i data-lucide="timer" class="w-4 h-4 text-sky-400"></i>
-                        Run Fresh 30s Countdown
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- =============================================================== -->
-        <!-- MODAL 2: SNAPSHOT CAPTURE & OPTIONAL GPS TAGGING SHEET          -->
-        <!-- =============================================================== -->
-        <div id="snapshotModal" class="hidden fixed sm:absolute inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex flex-col justify-end">
-            <div class="bg-slate-900 border-t border-white/15 rounded-t-[2rem] max-h-[90%] flex flex-col shadow-2xl">
-                <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
-                    <div>
-                        <h2 class="text-base font-bold text-white flex items-center gap-2">
-                            <i data-lucide="map-pin-check" class="w-4 h-4 text-emerald-400"></i>
-                            Save Acoustic Snapshot
-                        </h2>
-                        <p id="snapTimestampLabel" class="text-[11px] font-mono text-slate-400 mt-0.5">--</p>
-                    </div>
-                    <button id="closeSnapshotModalBtn" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-
-                <div class="p-5 space-y-4 overflow-y-auto">
-                    <!-- Captured 30s Acoustic Summary Grid -->
-                    <div class="grid grid-cols-4 gap-2 p-3 rounded-2xl bg-slate-950/80 border border-white/10 text-center">
-                        <div>
-                            <span class="text-[10px] text-slate-400 block">30s Avg</span>
-                            <span id="snapAvgDb" class="font-mono text-base font-extrabold text-emerald-400">--</span>
-                        </div>
-                        <div>
-                            <span class="text-[10px] text-slate-400 block">Leq</span>
-                            <span id="snapLeqDb" class="font-mono text-base font-extrabold text-sky-400">--</span>
-                        </div>
-                        <div>
-                            <span class="text-[10px] text-slate-400 block">Min</span>
-                            <span id="snapMinDb" class="font-mono text-base font-bold text-slate-200">--</span>
-                        </div>
-                        <div>
-                            <span class="text-[10px] text-slate-400 block">Peak</span>
-                            <span id="snapPeakDb" class="font-mono text-base font-bold text-rose-400">--</span>
-                        </div>
-                    </div>
-
-                    <!-- Auto-Classified Tags -->
-                    <div class="flex flex-wrap gap-1.5 text-[11px]">
-                        <span id="snapEquivPill" class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-200 font-medium">☕ Cozy Cafe</span>
-                        <span id="snapVibePill" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-semibold">Quiet Chat</span>
-                        <span id="snapProfilePill" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 font-semibold">Speech / Chatter</span>
-                    </div>
-
-                    <!-- Optional Location Tagging Card -->
-                    <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <span class="text-xs font-bold text-white block">Include GPS Coordinates</span>
-                                <span class="text-[11px] text-slate-400">Optional — attaches GeoJSON Point geometry</span>
-                            </div>
-                            <input id="includeGpsToggle" type="checkbox" class="w-5 h-5 accent-emerald-500 rounded cursor-pointer">
-                        </div>
-
-                        <div id="gpsControlsSection" class="hidden space-y-2.5 pt-2 border-t border-white/10">
-                            <!-- Privacy Mode Selector -->
-                            <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-950 border border-white/10 text-[11px] font-semibold">
-                                <button type="button" id="privacyGridBtn" class="py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 transition">
-                                    ~100m Privacy Grid
-                                </button>
-                                <button type="button" id="privacyExactBtn" class="py-1.5 rounded-lg text-slate-400 hover:text-white transition">
-                                    Exact Spot
-                                </button>
-                            </div>
-
-                            <!-- Coordinate Display + Refresh Button -->
-                            <div class="flex items-center justify-between gap-2 bg-slate-950/70 px-3 py-2 rounded-xl border border-white/5">
-                                <div class="min-w-0">
-                                    <span id="gpsCoordText" class="font-mono text-xs text-slate-200 block truncate">Not fetched yet</span>
-                                    <span id="gpsAccuracyText" class="text-[10px] text-slate-400 block">Tap Refresh GPS to locate</span>
-                                </div>
-                                <button type="button" id="refreshGpsBtn" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-300 text-xs font-semibold flex items-center gap-1 shrink-0 transition">
-                                    <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i>
-                                    <span>Refresh GPS</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Venue Category Quick Pills -->
-                    <div>
-                        <label class="text-xs font-bold text-slate-300 block mb-2">Venue Category</label>
-                        <div id="categoryPillsContainer" class="flex flex-wrap gap-1.5">
-                            <button type="button" data-cat="Cafe" class="cat-pill px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold transition">Cafe</button>
-                            <button type="button" data-cat="Restaurant/Bar" class="cat-pill px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs font-medium transition">Restaurant/Bar</button>
-                            <button type="button" data-cat="Office/Cowork" class="cat-pill px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs font-medium transition">Office/Cowork</button>
-                            <button type="button" data-cat="Library" class="cat-pill px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs font-medium transition">Library</button>
-                            <button type="button" data-cat="Park/Outdoor" class="cat-pill px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs font-medium transition">Park/Outdoor</button>
-                            <button type="button" data-cat="Transit/Street" class="cat-pill px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs font-medium transition">Transit/Street</button>
-                            <button type="button" data-cat="Home" class="cat-pill px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs font-medium transition">Home</button>
-                            <button type="button" data-cat="Event/Venue" class="cat-pill px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs font-medium transition">Event/Venue</button>
-                        </div>
-                    </div>
-
-                    <!-- Optional Place Name / Note -->
-                    <div>
-                        <label for="placeNoteInput" class="text-xs font-bold text-slate-300 block mb-1.5">Place Name / Note <span class="text-slate-500 font-normal">(Optional)</span></label>
-                        <input id="placeNoteInput" type="text" maxlength="80" placeholder="e.g., Blue Bottle Corner Table, Metro Platform..."
-                               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400">
-                    </div>
-
-                    <!-- Save Action -->
-                    <button id="saveGeoJsonSpotBtn" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition">
-                        <i data-lucide="save" class="w-4 h-4"></i>
-                        <span>Save to Local GeoJSON</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- =============================================================== -->
-        <!-- MODAL 3: GEOJSON LOGBOOK & GOOGLE SHEETS SYNC DRAWER            -->
-        <!-- =============================================================== -->
-        <div id="logbookModal" class="hidden fixed sm:absolute inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex flex-col justify-end">
-            <div class="bg-slate-900 border-t border-white/15 rounded-t-[2rem] max-h-[92%] flex flex-col shadow-2xl">
-                <!-- Header -->
-                <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
-                    <div>
-                        <h2 class="text-base font-bold text-white flex items-center gap-2">
-                            <i data-lucide="globe" class="w-4 h-4 text-emerald-400"></i>
-                            GeoJSON Sound Logbook
-                        </h2>
-                        <p class="text-xs text-slate-400">Local RFC 7946 FeatureCollection + Google Sheets Sync</p>
-                    </div>
-                    <button id="closeLogbookBtn" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-
-                <div class="p-4 space-y-3.5 overflow-y-auto flex-1">
-                    <!-- Summary Metrics Strip -->
-                    <div class="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-slate-950/80 border border-white/10 text-center">
-                        <div>
-                            <span class="text-[10px] uppercase text-slate-400 font-bold block">Total Spots</span>
-                            <span id="logSummaryTotal" class="font-mono text-lg font-extrabold text-white">0</span>
-                        </div>
-                        <div class="border-x border-white/5">
-                            <span class="text-[10px] uppercase text-slate-400 font-bold block">Mean Level</span>
-                            <span id="logSummaryAvg" class="font-mono text-lg font-extrabold text-emerald-400">--</span>
-                        </div>
-                        <div>
-                            <span class="text-[10px] uppercase text-slate-400 font-bold block">Unsynced</span>
-                            <span id="logSummaryUnsynced" class="font-mono text-lg font-extrabold text-amber-400">0</span>
-                        </div>
-                    </div>
-
-                    <!-- Primary Push to Google Sheets Bar -->
-                    <div class="flex items-center gap-2">
-                        <button id="pushToSheetsBtn" class="flex-1 py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/15 transition">
-                            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
-                            <span id="pushToSheetsBtnText">Push Unsynced to Google Sheets</span>
-                        </button>
-                        <button id="toggleWebhookConfigBtn" title="Configure Google Sheets Webhook" class="p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition">
-                            <i data-lucide="settings-2" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-
-                    <!-- Collapsible Google Sheets Apps Script Webhook Setup Panel -->
-                    <div id="webhookConfigPanel" class="hidden p-3.5 rounded-2xl bg-slate-950/90 border border-emerald-500/30 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
-                                <i data-lucide="webhook" class="w-3.5 h-3.5"></i>
-                                Google Sheets Webhook Setup
-                            </span>
-                            <button id="copyAppsScriptBtn" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-[11px] font-bold text-emerald-200 flex items-center gap-1 transition">
-                                <i data-lucide="copy" class="w-3 h-3"></i>
-                                1-Tap Copy Apps Script
-                            </button>
-                        </div>
-                        <p class="text-[11px] text-slate-400 leading-relaxed">
-                            1. Open a Google Sheet → <strong>Extensions → Apps Script</strong>, paste the copied script, and click <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Access: <em>Anyone</em>).<br>
-                            2. Paste the Web App <code>/exec</code> URL below:
-                        </p>
-                        <input id="sheetsWebhookInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-                               class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs font-mono text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-400">
-                        <div class="flex items-center gap-2">
-                            <button id="saveWebhookBtn" class="flex-1 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white transition">Save URL</button>
-                            <button id="testWebhookBtn" class="py-2 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-xs font-bold text-sky-300 transition">Test Ping</button>
-                            <button id="pushAllForceBtn" class="py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-xs font-bold text-amber-300 transition">Push All</button>
-                        </div>
-                    </div>
-
-                    <!-- Local Export Action Row -->
-                    <div class="grid grid-cols-3 gap-2">
-                        <button id="exportGeoJsonBtn" class="py-2 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-200 flex items-center justify-center gap-1.5 transition">
-                            <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
-                            <span>.geojson</span>
-                        </button>
-                        <button id="exportCsvBtn" class="py-2 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-200 flex items-center justify-center gap-1.5 transition">
-                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-sky-400"></i>
-                            <span>.csv</span>
-                        </button>
-                        <button id="copyGeoJsonBtn" class="py-2 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-200 flex items-center justify-center gap-1.5 transition">
-                            <i data-lucide="clipboard-copy" class="w-3.5 h-3.5 text-indigo-400"></i>
-                            <span>Copy JSON</span>
-                        </button>
-                    </div>
-
-                    <!-- Logged Spots List -->
-                    <div id="spotsListContainer" class="space-y-2.5 pt-1">
-                        <!-- Rendered dynamically -->
-                    </div>
-
-                    <!-- Clear All Footer -->
-                    <div id="clearAllContainer" class="hidden pt-2 border-t border-white/10 flex justify-end">
-                        <button id="clearAllSpotsBtn" class="text-[11px] font-semibold text-rose-400 hover:text-rose-300 px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/20">
-                            Clear All Local Spots
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- =============================================================== -->
-        <!-- MODAL 4: CALIBRATION & AUDIO SETTINGS DRAWER                    -->
-        <!-- =============================================================== -->
-        <div id="settingsModal" class="hidden fixed sm:absolute inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex flex-col justify-end">
-            <div class="bg-slate-900 border-t border-white/15 rounded-t-[2rem] max-h-[88%] flex flex-col shadow-2xl">
-                <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
-                    <div>
-                        <h2 class="text-base font-bold text-white">Calibration & Audio Hardware</h2>
-                        <p class="text-xs text-slate-400">Raw un-compressed mic stream + ear weighting</p>
-                    </div>
-                    <button id="closeSettingsBtn" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-
-                <div class="p-5 space-y-4 overflow-y-auto">
-                    <!-- A-Weighting Toggle -->
-                    <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-3">
-                        <div>
-                            <span class="text-xs font-bold text-white block">A-Weighting Filter (dBA)</span>
-                            <span class="text-[11px] text-slate-400">Matches human ear sensitivity (rolls off sub-bass &amp; boosts 2.5 kHz presence)</span>
-                        </div>
-                        <input id="aWeightingToggle" type="checkbox" checked class="w-5 h-5 accent-emerald-500 rounded cursor-pointer shrink-0">
-                    </div>
-
-                    <!-- Manual Calibration Slider -->
-                    <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-white">Mic Sensitivity Offset</span>
-                            <div class="flex items-center gap-2">
-                                <span id="calibValDisplay" class="font-mono text-xs font-bold text-emerald-400">0 dB</span>
-                                <button id="resetCalibBtn" class="px-2 py-0.5 rounded bg-white/10 text-[10px] font-semibold text-slate-300">Reset</button>
-                            </div>
-                        </div>
-                        <input id="calibSlider" type="range" min="-25" max="25" step="1" value="0" class="w-full">
-                        <div class="flex justify-between text-[10px] font-mono text-slate-500">
-                            <span>-25 dB</span>
-                            <span>0 dB</span>
-                            <span>+25 dB</span>
-                        </div>
-
-                        <!-- 5-Second Quiet Room Baseline Auto-Calibrate -->
-                        <div class="pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
-                            <div class="min-w-0">
-                                <span class="text-xs font-semibold text-slate-200 block">Quiet Room Baseline (32 dB)</span>
-                                <span class="text-[10px] text-slate-400 block">Samples a silent room for 5s to align phone mic</span>
-                            </div>
-                            <button id="quietBaselineBtn" class="px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-300 text-xs font-bold shrink-0 transition">
-                                5s Auto-Cal
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 85 dB Haptic Alert Toggle -->
-                    <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-3">
-                        <div>
-                            <span class="text-xs font-bold text-white block">85 dB Sustained Haptic Alert</span>
-                            <span class="text-[11px] text-slate-400">Vibrates Pixel/Android when noise exceeds 85 dB</span>
-                        </div>
-                        <input id="hapticAlertToggle" type="checkbox" checked class="w-5 h-5 accent-emerald-500 rounded cursor-pointer shrink-0">
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- =============================================================== -->
-        <!-- MODAL 5: REFERENCE DECIBEL SCALE DRAWER                         -->
-        <!-- =============================================================== -->
-        <div id="scaleModal" class="hidden fixed sm:absolute inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex flex-col justify-end">
-            <div class="bg-slate-900 border-t border-white/15 rounded-t-[2rem] max-h-[85%] flex flex-col shadow-2xl">
-                <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
-                    <div>
-                        <h2 class="text-base font-bold text-white">Real-World Decibel Scale</h2>
-                        <p class="text-xs text-slate-400">Live tier highlights automatically</p>
-                    </div>
-                    <button id="closeScaleBtn" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-                <div id="scaleListContainer" class="p-4 space-y-2 overflow-y-auto"></div>
-            </div>
-        </div>
-
     </main>
+
+    <!-- =================================================================== -->
+    <!-- ISOLATED FIXED POPUP MODALS & DRAWERS (Outside <main>, GPU Only)    -->
+    <!-- =================================================================== -->
+
+    <!-- MODAL 1: BUFFER CHOICE PROMPT (>=30s Already Buffered) -->
+    <div id="bufferChoiceModal" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="bufferModalTitle">
+        <div class="modal-dialog-card bg-slate-900 border border-white/15 rounded-3xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <h3 id="bufferModalTitle" class="text-base font-bold text-white">30-Second Buffer Ready</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">You already have 30+ seconds of continuous readings.</p>
+                </div>
+                <button id="closeBufferChoiceBtn" type="button" class="w-8 h-8 rounded-xl bg-white/5 text-slate-400 hover:text-white flex items-center justify-center shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="grid grid-cols-1 gap-2.5">
+                <button id="useExistingBufferBtn" type="button" class="w-full h-11 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-colors">
+                    <i data-lucide="zap" class="w-4 h-4 shrink-0"></i>
+                    <span>Use Last 30s Buffer Immediately</span>
+                </button>
+                <button id="runFreshCountdownBtn" type="button" class="w-full h-11 px-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 font-semibold text-xs flex items-center justify-center gap-2 transition-colors">
+                    <i data-lucide="timer" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                    <span>Run Fresh 30s Countdown</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: SNAPSHOT CAPTURE & OPTIONAL GPS TAGGING SHEET -->
+    <div id="snapshotModal" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="snapModalTitle">
+        <div class="modal-sheet bg-slate-900 border-t sm:border border-white/15 rounded-t-[2rem] sm:rounded-[2rem] sm:mb-4 max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="h-16 px-5 border-b border-white/10 flex items-center justify-between shrink-0">
+                <div class="min-w-0">
+                    <h2 id="snapModalTitle" class="text-base font-bold text-white flex items-center gap-2">
+                        <i data-lucide="map-pin-check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                        <span class="truncate">Save Acoustic Snapshot</span>
+                    </h2>
+                    <p id="snapTimestampLabel" class="text-[11px] font-mono tabular-nums-strict text-slate-400 mt-0.5 truncate">--</p>
+                </div>
+                <button id="closeSnapshotModalBtn" type="button" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 flex items-center justify-center shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4 overflow-y-auto overflow-x-hidden">
+                <!-- Captured 30s Acoustic Summary Grid -->
+                <div class="grid grid-cols-4 gap-2 p-3 rounded-2xl bg-slate-950/80 border border-white/10 text-center">
+                    <div>
+                        <span class="text-[10px] text-slate-400 block">30s Avg</span>
+                        <span id="snapAvgDb" class="font-mono tabular-nums-strict text-base font-extrabold text-emerald-400">--</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-slate-400 block">Leq</span>
+                        <span id="snapLeqDb" class="font-mono tabular-nums-strict text-base font-extrabold text-sky-400">--</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-slate-400 block">Min</span>
+                        <span id="snapMinDb" class="font-mono tabular-nums-strict text-base font-bold text-slate-200">--</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-slate-400 block">Peak</span>
+                        <span id="snapPeakDb" class="font-mono tabular-nums-strict text-base font-bold text-rose-400">--</span>
+                    </div>
+                </div>
+
+                <!-- Auto-Classified Tags (Flex-Wrap, No Horizontal Scroll) -->
+                <div class="flex flex-wrap gap-1.5 text-[11px]">
+                    <span id="snapEquivPill" class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-200 font-medium">☕ Cozy Cafe</span>
+                    <span id="snapVibePill" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-semibold">Quiet Chat</span>
+                    <span id="snapProfilePill" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 font-semibold">Speech / Chatter</span>
+                </div>
+
+                <!-- Optional Location Tagging Card -->
+                <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <span class="text-xs font-bold text-white block">Include GPS Coordinates</span>
+                            <span class="text-[11px] text-slate-400">Optional — attaches GeoJSON Point geometry</span>
+                        </div>
+                        <input id="includeGpsToggle" type="checkbox" class="w-5 h-5 accent-emerald-500 rounded cursor-pointer shrink-0">
+                    </div>
+
+                    <div id="gpsControlsSection" class="hidden space-y-2.5 pt-2.5 border-t border-white/10">
+                        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-950 border border-white/10 text-[11px] font-semibold">
+                            <button type="button" id="privacyGridBtn" class="h-8 rounded-lg text-emerald-300 transition-colors" style="background-color: rgba(16,185,129,0.2); box-shadow: inset 0 0 0 1px rgba(16,185,129,0.35);">
+                                ~100m Privacy Grid
+                            </button>
+                            <button type="button" id="privacyExactBtn" class="h-8 rounded-lg text-slate-400 hover:text-white transition-colors">
+                                Exact Spot
+                            </button>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 bg-slate-950/70 px-3 py-2 rounded-xl border border-white/5">
+                            <div class="min-w-0">
+                                <span id="gpsCoordText" class="font-mono tabular-nums-strict text-xs text-slate-200 block truncate">Not fetched yet</span>
+                                <span id="gpsAccuracyText" class="text-[10px] text-slate-400 block truncate">Tap Refresh GPS to locate</span>
+                            </div>
+                            <button type="button" id="refreshGpsBtn" class="h-8 px-2.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-300 text-xs font-semibold flex items-center gap-1 shrink-0 transition-colors">
+                                <i data-lucide="locate-fixed" class="w-3.5 h-3.5 shrink-0"></i>
+                                <span>Refresh GPS</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Venue Category Multi-Column Grid (Zero Horizontal Scroll) -->
+                <div>
+                    <label class="text-xs font-bold text-slate-300 block mb-2">Venue Category</label>
+                    <div id="categoryPillsContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                        <button type="button" data-cat="Cafe" class="cat-pill h-9 px-2.5 rounded-xl text-xs font-semibold truncate transition-colors">Cafe</button>
+                        <button type="button" data-cat="Restaurant/Bar" class="cat-pill h-9 px-2.5 rounded-xl text-xs font-semibold truncate transition-colors">Restaurant/Bar</button>
+                        <button type="button" data-cat="Office/Cowork" class="cat-pill h-9 px-2.5 rounded-xl text-xs font-semibold truncate transition-colors">Office/Cowork</button>
+                        <button type="button" data-cat="Library" class="cat-pill h-9 px-2.5 rounded-xl text-xs font-semibold truncate transition-colors">Library</button>
+                        <button type="button" data-cat="Park/Outdoor" class="cat-pill h-9 px-2.5 rounded-xl text-xs font-semibold truncate transition-colors">Park/Outdoor</button>
+                        <button type="button" data-cat="Transit/Street" class="cat-pill h-9 px-2.5 rounded-xl text-xs font-semibold truncate transition-colors">Transit/Street</button>
+                        <button type="button" data-cat="Home" class="cat-pill h-9 px-2.5 rounded-xl text-xs font-semibold truncate transition-colors">Home</button>
+                        <button type="button" data-cat="Event/Venue" class="cat-pill h-9 px-2.5 rounded-xl text-xs font-semibold truncate transition-colors">Event/Venue</button>
+                    </div>
+                </div>
+
+                <!-- Optional Place Name / Note -->
+                <div>
+                    <label for="placeNoteInput" class="text-xs font-bold text-slate-300 block mb-1.5">Place Name / Note <span class="text-slate-500 font-normal">(Optional)</span></label>
+                    <input id="placeNoteInput" type="text" maxlength="80" placeholder="e.g., Blue Bottle Corner Table, Metro Platform..."
+                           class="w-full h-11 px-3.5 rounded-xl bg-slate-950 border border-white/10 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400">
+                </div>
+
+                <!-- Save Action -->
+                <button id="saveGeoJsonSpotBtn" type="button" class="w-full h-12 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition-colors">
+                    <i data-lucide="save" class="w-4 h-4 shrink-0"></i>
+                    <span>Save to Local GeoJSON</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: GEOJSON LOGBOOK & GOOGLE SHEETS SYNC DRAWER -->
+    <div id="logbookModal" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="logbookModalTitle">
+        <div class="modal-sheet bg-slate-900 border-t sm:border border-white/15 rounded-t-[2rem] sm:rounded-[2rem] sm:mb-4 max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="h-16 px-5 border-b border-white/10 flex items-center justify-between shrink-0">
+                <div class="min-w-0">
+                    <h2 id="logbookModalTitle" class="text-base font-bold text-white flex items-center gap-2">
+                        <i data-lucide="globe" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                        <span class="truncate">GeoJSON Sound Logbook</span>
+                    </h2>
+                    <p class="text-xs text-slate-400 truncate">Local RFC 7946 FeatureCollection + Google Sheets Sync</p>
+                </div>
+                <button id="closeLogbookBtn" type="button" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 flex items-center justify-center shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="p-4 space-y-3.5 overflow-y-auto overflow-x-hidden flex-1">
+                <!-- Summary Metrics Strip -->
+                <div class="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-slate-950/80 border border-white/10 text-center">
+                    <div>
+                        <span class="text-[10px] uppercase text-slate-400 font-bold block">Total Spots</span>
+                        <span id="logSummaryTotal" class="font-mono tabular-nums-strict text-lg font-extrabold text-white">0</span>
+                    </div>
+                    <div class="border-x border-white/5">
+                        <span class="text-[10px] uppercase text-slate-400 font-bold block">Mean Level</span>
+                        <span id="logSummaryAvg" class="font-mono tabular-nums-strict text-lg font-extrabold text-emerald-400">--</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] uppercase text-slate-400 font-bold block">Unsynced</span>
+                        <span id="logSummaryUnsynced" class="font-mono tabular-nums-strict text-lg font-extrabold text-amber-400">0</span>
+                    </div>
+                </div>
+
+                <!-- Primary Push to Google Sheets Bar -->
+                <div class="flex items-center gap-2">
+                    <button id="pushToSheetsBtn" type="button" class="flex-1 h-11 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/15 transition-colors">
+                        <i data-lucide="cloud-upload" class="w-4 h-4 shrink-0"></i>
+                        <span id="pushToSheetsBtnText" class="truncate">Push Unsynced to Google Sheets</span>
+                    </button>
+                    <button id="toggleWebhookConfigBtn" type="button" title="Configure Google Sheets Webhook" class="w-11 h-11 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition-colors">
+                        <i data-lucide="settings-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Collapsible Google Sheets Apps Script Webhook Setup Panel -->
+                <div id="webhookConfigPanel" class="hidden p-3.5 rounded-2xl bg-slate-950/90 border border-emerald-500/30 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+                            <i data-lucide="webhook" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span>Google Sheets Webhook Setup</span>
+                        </span>
+                        <button id="copyAppsScriptBtn" type="button" class="h-7 px-2.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-[11px] font-bold text-emerald-200 flex items-center gap-1 transition-colors">
+                            <i data-lucide="copy" class="w-3 h-3 shrink-0"></i>
+                            <span>1-Tap Copy Apps Script</span>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">
+                        1. Open a Google Sheet → <strong>Extensions → Apps Script</strong>, paste the copied script, and click <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Access: <em>Anyone</em>).<br>
+                        2. Paste the Web App <code>/exec</code> URL below:
+                    </p>
+                    <input id="sheetsWebhookInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+                           class="w-full h-10 px-3 rounded-xl bg-slate-900 border border-white/10 text-xs font-mono text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-400">
+                    <div class="grid grid-cols-3 gap-2">
+                        <button id="saveWebhookBtn" type="button" class="h-9 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white transition-colors">Save URL</button>
+                        <button id="testWebhookBtn" type="button" class="h-9 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-xs font-bold text-sky-300 transition-colors">Test Ping</button>
+                        <button id="pushAllForceBtn" type="button" class="h-9 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-xs font-bold text-amber-300 transition-colors">Push All</button>
+                    </div>
+                </div>
+
+                <!-- Local Export Action Row -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button id="exportGeoJsonBtn" type="button" class="h-9 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-200 flex items-center justify-center gap-1.5 transition-colors">
+                        <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+                        <span>.geojson</span>
+                    </button>
+                    <button id="exportCsvBtn" type="button" class="h-9 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-200 flex items-center justify-center gap-1.5 transition-colors">
+                        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>
+                        <span>.csv</span>
+                    </button>
+                    <button id="copyGeoJsonBtn" type="button" class="h-9 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-200 flex items-center justify-center gap-1.5 transition-colors">
+                        <i data-lucide="clipboard-copy" class="w-3.5 h-3.5 text-indigo-400 shrink-0"></i>
+                        <span>Copy JSON</span>
+                    </button>
+                </div>
+
+                <!-- Logged Spots List -->
+                <div id="spotsListContainer" class="space-y-2.5 pt-1"></div>
+
+                <!-- Clear All Footer -->
+                <div id="clearAllContainer" class="hidden pt-2 border-t border-white/10 flex justify-end">
+                    <button id="clearAllSpotsBtn" type="button" class="h-8 text-[11px] font-semibold text-rose-400 hover:text-rose-300 px-3 rounded-lg bg-rose-500/10 border border-rose-500/20 transition-colors">
+                        Clear All Local Spots
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: CALIBRATION & AUDIO SETTINGS DRAWER -->
+    <div id="settingsModal" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+        <div class="modal-sheet bg-slate-900 border-t sm:border border-white/15 rounded-t-[2rem] sm:rounded-[2rem] sm:mb-4 max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="h-16 px-5 border-b border-white/10 flex items-center justify-between shrink-0">
+                <div>
+                    <h2 id="settingsModalTitle" class="text-base font-bold text-white">Calibration &amp; Audio Hardware</h2>
+                    <p class="text-xs text-slate-400">Raw uncompressed mic stream + ear weighting</p>
+                </div>
+                <button id="closeSettingsBtn" type="button" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 flex items-center justify-center shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4 overflow-y-auto overflow-x-hidden">
+                <!-- A-Weighting Toggle -->
+                <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-bold text-white block">A-Weighting Filter (dBA)</span>
+                        <span class="text-[11px] text-slate-400">Matches human ear sensitivity (rolls off sub-bass &amp; boosts 2.5 kHz presence)</span>
+                    </div>
+                    <input id="aWeightingToggle" type="checkbox" checked class="w-5 h-5 accent-emerald-500 rounded cursor-pointer shrink-0">
+                </div>
+
+                <!-- Manual Calibration Slider -->
+                <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-white">Mic Sensitivity Offset</span>
+                        <div class="flex items-center gap-2">
+                            <span id="calibValDisplay" class="font-mono tabular-nums-strict text-xs font-bold text-emerald-400 w-[6ch] text-right">+0 dB</span>
+                            <button id="resetCalibBtn" type="button" class="h-6 px-2 rounded bg-white/10 hover:bg-white/15 text-[10px] font-semibold text-slate-300 transition-colors">Reset</button>
+                        </div>
+                    </div>
+                    <input id="calibSlider" type="range" min="-25" max="25" step="1" value="0" class="w-full">
+                    <div class="flex justify-between text-[10px] font-mono tabular-nums-strict text-slate-500">
+                        <span>-25 dB</span>
+                        <span>0 dB</span>
+                        <span>+25 dB</span>
+                    </div>
+
+                    <!-- 5-Second Quiet Room Baseline Auto-Calibrate -->
+                    <div class="pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <span class="text-xs font-semibold text-slate-200 block">Quiet Room Baseline (32 dB)</span>
+                            <span class="text-[10px] text-slate-400 block">Samples a silent room for 5s to align phone mic</span>
+                        </div>
+                        <button id="quietBaselineBtn" type="button" class="h-9 w-[108px] rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-300 text-xs font-bold tabular-nums-strict shrink-0 transition-colors">
+                            5s Auto-Cal
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 85 dB Haptic Alert Toggle -->
+                <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-bold text-white block">85 dB Sustained Haptic Alert</span>
+                        <span class="text-[11px] text-slate-400">Vibrates Pixel/Android when noise exceeds 85 dB</span>
+                    </div>
+                    <input id="hapticAlertToggle" type="checkbox" checked class="w-5 h-5 accent-emerald-500 rounded cursor-pointer shrink-0">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 5: REFERENCE DECIBEL SCALE DRAWER (Pre-Built Static DOM, Zero Rebuild Jitter) -->
+    <div id="scaleModal" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="scaleModalTitle">
+        <div class="modal-sheet bg-slate-900 border-t sm:border border-white/15 rounded-t-[2rem] sm:rounded-[2rem] sm:mb-4 max-h-[86dvh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="h-16 px-5 border-b border-white/10 flex items-center justify-between shrink-0">
+                <div>
+                    <h2 id="scaleModalTitle" class="text-base font-bold text-white">Real-World Decibel Scale</h2>
+                    <p class="text-xs text-slate-400">Active tier highlights smoothly with hysteresis</p>
+                </div>
+                <button id="closeScaleBtn" type="button" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 flex items-center justify-center shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="scaleListContainer" class="p-4 space-y-2 overflow-y-auto overflow-x-hidden"></div>
+        </div>
+    </div>
 
     <script>
         // =========================================================================
-        // 1. NOISE TIERS, VIBE SCORES & DYNAMIC ACCENT THEMING
+        // 1. NOISE TIERS, HYSTERESIS CONSTANTS & APPS SCRIPT TEMPLATE
         // =========================================================================
+        const HYSTERESIS_DB = 1.5;         // 1.5 dB deadband prevents boundary flicker
+        const TEXT_THROTTLE_MS = 350;      // 350ms cadence for text, tier & drawer highlights
+
         const NOISE_TIERS = [
             {
                 id: 'whisper', min: 0, max: 35, range: '< 35 dB', emoji: '🍃',
@@ -762,7 +853,7 @@
             },
             {
                 id: 'subway', min: 80, max: 90, range: '80 – 90 dB', emoji: '🚇',
-                title: 'Subway Platform & Blender', zone: 'Very Loud', vibe: 'Loud — Shout to Talk',
+                title: 'Subway Platform & Blender', zone: 'Very Loud', vibe: 'Loud — Shout',
                 accent: '#f97316', glow: 'rgba(249, 115, 22, 0.28)',
                 pillClass: 'bg-orange-500/15 text-orange-300 border-orange-500/30'
             },
@@ -780,7 +871,6 @@
             }
         ];
 
-        // Ready-to-paste Google Apps Script Web App code for Google Sheets
         const GOOGLE_APPS_SCRIPT_TEMPLATE = `function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.tryLock(10000);
@@ -846,16 +936,21 @@
             hapticAlerts: true,
             lastHapticTime: 0,
 
-            // Live values & statistics
+            // Live values & hysteretic/throttled UI state
             smoothedDb: 32,
+            displayedTierIndex: 0,
+            appliedAccent: '#10b981',
+            lastTextUpdateTime: 0,
+            profileHistory: [],       // Stabilizes FFT acoustic fingerprint label
+            dominantProfile: 'Balanced Ambient',
+
             minDb: null,
             peakDb: null,
-            dominantProfile: 'Balanced Ambient',
-            sessionDosePct: 0,        // Cumulative NIOSH daily dose %
+            sessionDosePct: 0,
             lastFrameTime: 0,
 
             // Rolling 30-second sample buffer (~4 Hz -> 120 samples = 30s)
-            rolling30s: [],           // [{ t, db, profile }]
+            rolling30s: [],
             lastBufferSampleTime: 0,
 
             // Active 30s Spot Capture Countdown
@@ -866,8 +961,8 @@
             // Pending Snapshot Modal Data
             pendingSnapshot: null,
             includeGps: false,
-            privacyMode: 'grid',      // 'grid' (~100m 0.001 deg) | 'exact'
-            rawCoords: null,          // { lat, lng, accuracy }
+            privacyMode: 'grid',      // 'grid' (~100m) | 'exact'
+            rawCoords: null,
             selectedCategory: 'Cafe',
 
             // Quiet Room 5s Auto-Calibration
@@ -896,6 +991,9 @@
             wakeLockSentinel: null,
             wakeLockDesired: false,
 
+            // Cached static Scale Drawer row elements
+            scaleRowEls: {},
+
             // Persisted GeoJSON FeatureCollection
             geojson: { type: 'FeatureCollection', features: [] },
             webhookUrl: ''
@@ -907,12 +1005,12 @@
         const $ = (id) => document.getElementById(id);
 
         const els = {
+            ambientOrb: $('ambientOrb'),
             brandBadge: $('brandBadge'),
             brandIcon: $('brandIcon'),
             statusDot: $('statusDot'),
             statusLabel: $('statusLabel'),
             wakeLockBtn: $('wakeLockBtn'),
-            wakeLockIcon: $('wakeLockIcon'),
             openScaleBtn: $('openScaleBtn'),
             openSettingsBtn: $('openSettingsBtn'),
             openLogbookBtn: $('openLogbookBtn'),
@@ -937,6 +1035,7 @@
             dbReadout: $('dbReadout'),
             dbUnitLabel: $('dbUnitLabel'),
 
+            gaugeIdleFooter: $('gaugeIdleFooter'),
             captureCountdownBar: $('captureCountdownBar'),
             captureCountdownText: $('captureCountdownText'),
             finishCaptureEarlyBtn: $('finishCaptureEarlyBtn'),
@@ -964,6 +1063,8 @@
             simChips: document.querySelectorAll('.sim-chip'),
 
             primaryMicBtn: $('primaryMicBtn'),
+            primaryMicIconWrap: $('primaryMicIconWrap'),
+            primaryMicLabel: $('primaryMicLabel'),
             logSpotBtn: $('logSpotBtn'),
 
             // Modals
@@ -1029,25 +1130,60 @@
         };
 
         // =========================================================================
-        // 4. UTILITIES, PERSISTENCE & NIOSH CALCULATIONS
+        // 4. MODAL HELPERS, HYSTERESIS & NIOSH UTILITIES
         // =========================================================================
+        function openModal(modalEl) {
+            modalEl.classList.add('is-open');
+        }
+
+        function closeModal(modalEl) {
+            modalEl.classList.remove('is-open');
+        }
+
+        function isModalOpen(modalEl) {
+            return modalEl.classList.contains('is-open');
+        }
+
         function clamp(val, min, max) {
             return Math.max(min, Math.min(max, val));
         }
 
-        function getTier(db) {
+        // Exact tier lookup (used for static snapshots)
+        function getExactTierIndex(db) {
             for (let i = 0; i < NOISE_TIERS.length; i++) {
-                if (db < NOISE_TIERS[i].max || i === NOISE_TIERS.length - 1) return NOISE_TIERS[i];
+                if (db < NOISE_TIERS[i].max || i === NOISE_TIERS.length - 1) return i;
             }
-            return NOISE_TIERS[0];
+            return 0;
+        }
+
+        function getTier(db) {
+            return NOISE_TIERS[getExactTierIndex(db)];
+        }
+
+        // Hysteretic tier resolver: requires crossing boundary by +/- 1.5 dB to switch
+        function resolveHystereticTierIndex(db, currentIdx) {
+            const cur = NOISE_TIERS[currentIdx] || NOISE_TIERS[0];
+            if (currentIdx > 0 && db < cur.min - HYSTERESIS_DB) {
+                return getExactTierIndex(db);
+            }
+            if (currentIdx < NOISE_TIERS.length - 1 && db >= cur.max + HYSTERESIS_DB) {
+                return getExactTierIndex(db);
+            }
+            return currentIdx;
         }
 
         let toastTimer = null;
-        function showToast(msg, duration = 4200) {
+        function showToast(msg, duration = 3800) {
             els.toastText.textContent = msg;
-            els.toastBanner.classList.remove('hidden');
+            els.toastBanner.classList.remove('opacity-0', 'pointer-events-none');
+            els.toastBanner.classList.add('opacity-100', 'pointer-events-auto');
             if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => els.toastBanner.classList.add('hidden'), duration);
+            toastTimer = setTimeout(hideToast, duration);
+        }
+
+        function hideToast() {
+            els.toastBanner.classList.remove('opacity-100', 'pointer-events-auto');
+            els.toastBanner.classList.add('opacity-0', 'pointer-events-none');
         }
 
         function copyTextSafe(text) {
@@ -1055,6 +1191,7 @@
             ta.value = text;
             ta.style.position = 'fixed';
             ta.style.opacity = '0';
+            ta.style.pointerEvents = 'none';
             document.body.appendChild(ta);
             ta.focus();
             ta.select();
@@ -1071,24 +1208,23 @@
         // NIOSH 85 dBA / 8-hour criterion with 3 dB exchange rate
         function getNioshExposure(db) {
             if (db < 80) {
-                return { label: 'Unlimited (<80 dB)', sub: 'Safe all day without ear fatigue', hoursAllowed: Infinity };
+                return { label: 'Unlimited (<80 dB)', sub: 'Safe all day', hoursAllowed: Infinity };
             }
             const hours = 8 / Math.pow(2, (db - 85) / 3);
             let formatted = '';
             if (hours >= 1) {
                 const h = Math.floor(hours);
                 const m = Math.round((hours - h) * 60);
-                formatted = m > 0 ? `${h}h ${m}m` : `${h} hrs`;
+                formatted = m > 0 ? `${h}h ${m}m max` : `${h} hrs max`;
             } else if (hours * 60 >= 1) {
-                formatted = `${Math.round(hours * 60)} mins`;
+                formatted = `${Math.round(hours * 60)} mins max`;
             } else {
-                formatted = `${Math.max(1, Math.round(hours * 3600))} secs`;
+                formatted = `${Math.max(1, Math.round(hours * 3600))} secs max`;
             }
-            const sub = db >= 85 ? 'NIOSH 85dB/3dB limit — protect ears' : 'Caution zone (80–85 dB)';
+            const sub = db >= 85 ? 'NIOSH limit — protect ears' : 'Caution zone (80–85 dB)';
             return { label: formatted, sub, hoursAllowed: hours };
         }
 
-        // Logarithmic energetic average (Leq)
         function calculateLeq(samples) {
             if (!samples.length) return 0;
             let energySum = 0;
@@ -1123,6 +1259,7 @@
                 console.warn('Storage load error:', e);
             }
             syncSettingsUI();
+            syncCategoryPillsUI();
             updateSpotBadges();
         }
 
@@ -1146,7 +1283,7 @@
         }
 
         // =========================================================================
-        // 5. SCREEN WAKE LOCK (KEEPS PIXEL AWAKE DURING TABLE MEASUREMENTS)
+        // 5. SCREEN WAKE LOCK
         // =========================================================================
         async function toggleWakeLock(forceEnable = null) {
             const target = forceEnable !== null ? forceEnable : !state.wakeLockDesired;
@@ -1179,8 +1316,8 @@
         function renderWakeLockUI() {
             const active = Boolean(state.wakeLockSentinel);
             els.wakeLockBtn.className = active
-                ? 'p-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 transition'
-                : 'p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 transition';
+                ? 'w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center transition-colors'
+                : 'w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 flex items-center justify-center transition-colors';
         }
 
         document.addEventListener('visibilitychange', () => {
@@ -1201,7 +1338,6 @@
 
                 let stream;
                 try {
-                    // Request raw un-compressed measurement audio for Android/Pixel Chrome
                     stream = await navigator.mediaDevices.getUserMedia({
                         audio: {
                             echoCancellation: false,
@@ -1219,34 +1355,29 @@
 
                 const source = ctx.createMediaStreamSource(stream);
 
-                // Approximate A-Weighting Biquad Filter Stages:
-                // 1) High-pass roll-off for sub-bass (<180 Hz)
+                // A-Weighting approximation filter cascade
                 const hp = ctx.createBiquadFilter();
                 hp.type = 'highpass';
                 hp.frequency.value = 180;
                 hp.Q.value = 0.65;
 
-                // 2) Ear canal resonance presence boost (~2500 Hz, +2.5 dB)
                 const presence = ctx.createBiquadFilter();
                 presence.type = 'peaking';
                 presence.frequency.value = 2500;
                 presence.Q.value = 1.0;
                 presence.gain.value = 2.5;
 
-                // 3) Gentle ultrasonic roll-off (>12 kHz)
                 const lp = ctx.createBiquadFilter();
                 lp.type = 'lowpass';
                 lp.frequency.value = 12500;
 
-                // Level Analyser (receives either A-weighted or flat signal)
                 const analyser = ctx.createAnalyser();
                 analyser.fftSize = 2048;
-                analyser.smoothingTimeConstant = 0.78;
+                analyser.smoothingTimeConstant = 0.8;
 
-                // Unfiltered FFT Analyser for accurate Low/Mid/High Acoustic Fingerprinting
                 const fftAnalyser = ctx.createAnalyser();
                 fftAnalyser.fftSize = 1024;
-                fftAnalyser.smoothingTimeConstant = 0.82;
+                fftAnalyser.smoothingTimeConstant = 0.84;
 
                 source.connect(fftAnalyser);
 
@@ -1265,11 +1396,12 @@
 
                 state.mode = 'mic';
                 state.lastFrameTime = performance.now();
+                state.lastTextUpdateTime = 0; // Force immediate clean sync
                 toggleWakeLock(true);
                 updateModeUI();
                 state.rafId = requestAnimationFrame(audioLoop);
             } catch (err) {
-                showToast('Mic blocked or unavailable — tap a Simulate preset below to test.');
+                showToast('Mic unavailable — switched to Demo Preset so you can explore.');
                 startSimulation(62);
             }
         }
@@ -1301,6 +1433,7 @@
             state.mode = 'sim';
             if (!state.freqData) state.freqData = new Uint8Array(256);
             state.lastFrameTime = performance.now();
+            state.lastTextUpdateTime = 0;
             updateModeUI();
             if (!state.rafId) {
                 state.rafId = requestAnimationFrame(audioLoop);
@@ -1322,14 +1455,17 @@
             }
             if (state.isCapturingSpot) cancelSpotCapture();
             state.isHeld = false;
+            els.holdOverlayPill.classList.add('hidden');
+            els.holdBtnLabel.textContent = 'Hold';
             state.mode = 'standby';
             toggleWakeLock(false);
             updateModeUI();
+            updateScaleHighlightStyles();
             drawVisualizer();
         }
 
         // =========================================================================
-        // 7. ACOUSTIC FINGERPRINTING & MAIN REAL-TIME FRAME LOOP
+        // 7. ACOUSTIC FINGERPRINTING & MAIN AUDIO FRAME LOOP
         // =========================================================================
         function classifyAcousticProfile(sampleRate) {
             if (!state.freqData) return 'Balanced Ambient';
@@ -1356,13 +1492,33 @@
             const speechAvg = speechBins ? speechSum / speechBins : 0;
             const highAvg = highBins ? highSum / highBins : 0;
 
-            if (lowAvg > speechAvg * 1.28 && lowAvg > highAvg * 1.4) {
-                return 'Low Rumble (<250 Hz)';
+            if (lowAvg > speechAvg * 1.32 && lowAvg > highAvg * 1.45) {
+                return 'Low Rumble';
             }
-            if (highAvg > speechAvg * 1.15 && highAvg > 45) {
-                return 'Sharp Highs (>4 kHz)';
+            if (highAvg > speechAvg * 1.18 && highAvg > 48) {
+                return 'Harsh Highs';
             }
-            return 'Speech / Chatter (250Hz–4kHz)';
+            if (speechAvg > lowAvg * 1.15 && speechAvg > 28) {
+                return 'Speech Band';
+            }
+            return 'Balanced Ambient';
+        }
+
+        function pushStabilizedProfile(rawProfile) {
+            state.profileHistory.push(rawProfile);
+            if (state.profileHistory.length > 14) state.profileHistory.shift();
+            const counts = {};
+            let best = state.dominantProfile;
+            let bestCount = 0;
+            for (let i = 0; i < state.profileHistory.length; i++) {
+                const p = state.profileHistory[i];
+                counts[p] = (counts[p] || 0) + 1;
+                if (counts[p] > bestCount) {
+                    bestCount = counts[p];
+                    best = p;
+                }
+            }
+            state.dominantProfile = best;
         }
 
         function sampleCurrentAudio() {
@@ -1378,7 +1534,6 @@
                 const dbFS = 20 * Math.log10(Math.max(rms, 0.000008));
                 const uncalibratedSpl = dbFS + 100;
 
-                // Handle 5s Quiet Room Auto-Calibration sampling raw uncalibrated SPL
                 if (state.isAutoCalibrating) {
                     state.autoCalSamples.push(uncalibratedSpl);
                 }
@@ -1389,27 +1544,27 @@
                     profile
                 };
             } else {
-                // Demo Simulation Mode
-                state.simPhase += 0.065;
-                const wave = Math.sin(state.simPhase * 0.8) * 2.1 + Math.cos(state.simPhase * 2.3) * 1.1;
-                const jitter = (Math.random() - 0.5) * 1.8;
+                state.simPhase += 0.06;
+                const wave = Math.sin(state.simPhase * 0.8) * 1.9 + Math.cos(state.simPhase * 2.2) * 0.9;
+                const jitter = (Math.random() - 0.5) * 1.4;
                 const rawSim = state.simBaseDb + wave + jitter;
 
                 if (state.isAutoCalibrating) {
                     state.autoCalSamples.push(rawSim);
                 }
 
-                // Synthesize realistic frequency distribution per environment
                 const norm = clamp((rawSim - 20) / 100, 0.05, 1);
                 for (let i = 0; i < state.freqData.length; i++) {
                     const ratio = i / state.freqData.length;
                     let shape = Math.sin(ratio * Math.PI);
-                    if (state.simBaseDb >= 75 && state.simBaseDb <= 90) {
-                        shape = ratio < 0.15 ? 1.25 : 0.55; // Rumble for street/subway
+                    if (state.simBaseDb >= 80 && state.simBaseDb <= 92) {
+                        shape = ratio < 0.16 ? 1.35 : 0.5;   // Subway rumble
                     } else if (state.simBaseDb >= 55 && state.simBaseDb < 75) {
-                        shape = (ratio >= 0.08 && ratio <= 0.45) ? 1.15 : 0.45; // Speech band for cafe
+                        shape = (ratio >= 0.08 && ratio <= 0.42) ? 1.25 : 0.42; // Cafe speech
+                    } else if (state.simBaseDb >= 108) {
+                        shape = ratio > 0.35 ? 1.35 : 0.6;   // Siren harsh highs
                     }
-                    state.freqData[i] = clamp(norm * 225 * shape + Math.random() * 20, 4, 255);
+                    state.freqData[i] = clamp(norm * 225 * shape + Math.random() * 18, 4, 255);
                 }
 
                 const profile = classifyAcousticProfile(48000);
@@ -1428,38 +1583,38 @@
 
             const { db: instantDb, profile } = sampleCurrentAudio();
 
-            // Check 5-second Quiet Room Auto-Calibration completion
             if (state.isAutoCalibrating) {
                 const elapsed = (now - state.autoCalStart) / 1000;
                 const rem = Math.max(0, Math.ceil(5 - elapsed));
-                els.quietBaselineBtn.textContent = `Sampling... ${rem}s`;
+                const nextBtnLabel = `Sampling ${rem}s`;
+                if (els.quietBaselineBtn.textContent !== nextBtnLabel) {
+                    els.quietBaselineBtn.textContent = nextBtnLabel;
+                }
                 if (elapsed >= 5) {
                     finishQuietRoomCalibration();
                 }
             }
 
             if (!state.isHeld) {
-                const alpha = instantDb > state.smoothedDb ? 0.28 : 0.12;
+                const alpha = instantDb > state.smoothedDb ? 0.25 : 0.11;
                 state.smoothedDb += (instantDb - state.smoothedDb) * alpha;
-                state.dominantProfile = profile;
+                pushStabilizedProfile(profile);
 
                 const rounded = Math.round(state.smoothedDb);
                 if (state.minDb === null || rounded < state.minDb) state.minDb = rounded;
                 if (state.peakDb === null || rounded > state.peakDb) state.peakDb = rounded;
 
-                // Accumulate NIOSH Daily Hearing Dose % when >= 80 dB
                 if (state.smoothedDb >= 80) {
                     const allowedSec = (8 * 3600) / Math.pow(2, (state.smoothedDb - 85) / 3);
                     state.sessionDosePct = Math.min(999, state.sessionDosePct + (dtSec / allowedSec) * 100);
                 }
 
-                // Trigger 85 dB Haptic Alert on Android/Pixel with 10s cooldown
                 if (state.hapticAlerts && state.smoothedDb >= 85 && now - state.lastHapticTime > 10000) {
                     state.lastHapticTime = now;
                     if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
                 }
 
-                // Push to rolling 30-second buffer every 250ms
+                // Sample rolling 30s buffer at 4 Hz (250ms)
                 if (now - state.lastBufferSampleTime >= 250) {
                     state.lastBufferSampleTime = now;
                     state.rolling30s.push({
@@ -1467,13 +1622,11 @@
                         db: Number(state.smoothedDb.toFixed(1)),
                         profile: state.dominantProfile
                     });
-                    // Prune samples older than 30.2 seconds
                     const cutoff = now - 30200;
                     while (state.rolling30s.length > 0 && state.rolling30s[0].t < cutoff) {
                         state.rolling30s.shift();
                     }
 
-                    // If actively running a fresh 30s Spot Capture countdown
                     if (state.isCapturingSpot) {
                         state.captureSamples.push({
                             db: Number(state.smoothedDb.toFixed(1)),
@@ -1483,7 +1636,14 @@
                     }
                 }
 
-                renderLiveDashboard();
+                // Fast GPU/non-layout gauge updates (every frame)
+                renderFastGaugeAndStats();
+
+                // Throttled (350ms) + Hysteretic (1.5 dB) text & tier updates
+                if (now - state.lastTextUpdateTime >= TEXT_THROTTLE_MS) {
+                    state.lastTextUpdateTime = now;
+                    renderThrottledContextUI();
+                }
             }
 
             drawVisualizer();
@@ -1491,77 +1651,164 @@
         }
 
         // =========================================================================
-        // 8. LIVE DASHBOARD & CANVAS RENDERING
+        // 8. ZERO-JITTER SPLIT RENDERING (FAST GPU ARCS vs THROTTLED HYSTERETIC UI)
         // =========================================================================
-        function renderLiveDashboard() {
+        function renderFastGaugeAndStats() {
             const db = state.smoothedDb;
-            const rounded = Math.round(db);
-            const tier = getTier(db);
+            const roundedStr = String(Math.round(db));
+            if (els.dbReadout.textContent !== roundedStr) {
+                els.dbReadout.textContent = roundedStr;
+            }
 
-            // Dynamic CSS Theme Variables
-            document.documentElement.style.setProperty('--accent', tier.accent);
-            document.documentElement.style.setProperty('--accent-glow', tier.glow);
-
-            els.dbReadout.textContent = rounded;
-            els.tierZoneBadge.textContent = tier.zone;
-            els.tierZoneBadge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border mb-1 transition-colors duration-300 ${tier.pillClass}`;
-
-            els.brandBadge.style.backgroundColor = tier.glow;
-            els.brandBadge.style.borderColor = `${tier.accent}55`;
-            els.brandIcon.style.color = tier.accent;
-
-            // 240° SVG Radial Gauge (Radius 108 => Arc Length = 452.4)
-            const totalLen = 452.4;
+            // 240° SVG Radial Gauge (R=104, Center 130,124 => Arc Length = 435.6)
+            const totalLen = 435.6;
             const norm = clamp((db - 20) / 100, 0, 1);
             els.gaugeActiveArc.style.strokeDashoffset = (totalLen * (1 - norm)).toFixed(1);
-            els.gaugeActiveArc.style.stroke = tier.accent;
 
-            // Peak Marker Dot (Center 130, 110; Radius 108; Angle 150°..390°)
+            // Subtle GPU opacity modulation on isolated fixed ambient orb
+            els.ambientOrb.style.opacity = (0.55 + norm * 0.45).toFixed(2);
+
+            // Peak Marker Dot (Center 130, 124; Radius 104; Angle 150°..390°)
             if (state.peakDb !== null) {
                 const pNorm = clamp((state.peakDb - 20) / 100, 0, 1);
                 const rad = ((150 + pNorm * 240) * Math.PI) / 180;
-                els.peakMarkerDot.setAttribute('cx', (130 + 108 * Math.cos(rad)).toFixed(1));
-                els.peakMarkerDot.setAttribute('cy', (110 + 108 * Math.sin(rad)).toFixed(1));
+                els.peakMarkerDot.setAttribute('cx', (130 + 104 * Math.cos(rad)).toFixed(1));
+                els.peakMarkerDot.setAttribute('cy', (124 + 104 * Math.sin(rad)).toFixed(1));
             }
 
-            // Acoustic Fingerprint Pill
-            els.fingerprintText.textContent = state.dominantProfile;
-            els.fingerprintDot.style.backgroundColor = tier.accent;
+            // Tabular-nums stats inside fixed-width spans
+            if (state.minDb !== null) {
+                const minStr = String(state.minDb);
+                if (els.statMin.textContent !== minStr) els.statMin.textContent = minStr;
+            }
+            if (state.peakDb !== null) {
+                const peakStr = String(state.peakDb);
+                if (els.statPeak.textContent !== peakStr) els.statPeak.textContent = peakStr;
+            }
+            if (state.rolling30s.length > 0) {
+                const avg30 = (state.rolling30s.reduce((acc, s) => acc + s.db, 0) / state.rolling30s.length).toFixed(1);
+                if (els.statAvg30.textContent !== avg30) els.statAvg30.textContent = avg30;
+            }
 
-            // Sounds Like & Vibe Score Strip
-            els.equivEmoji.textContent = tier.emoji;
-            els.equivTitle.textContent = tier.title;
-            els.vibeBadge.textContent = tier.vibe;
-            els.vibeBadge.className = `text-[10px] font-bold px-2 py-0.5 rounded-md border truncate ${tier.pillClass}`;
+            // Dose bar width
+            els.doseProgressBar.style.width = `${clamp(state.sessionDosePct, 0, 100).toFixed(1)}%`;
+        }
 
-            // NIOSH Safe Exposure & Dose Bar
+        function renderThrottledContextUI() {
+            const db = state.smoothedDb;
+            const nextTierIdx = resolveHystereticTierIndex(db, state.displayedTierIndex);
+            const tierChanged = nextTierIdx !== state.displayedTierIndex;
+            state.displayedTierIndex = nextTierIdx;
+            const tier = NOISE_TIERS[nextTierIdx];
+
+            // Only touch :root CSS variables when the hysteretic tier actually changes
+            if (state.appliedAccent !== tier.accent) {
+                state.appliedAccent = tier.accent;
+                document.documentElement.style.setProperty('--accent', tier.accent);
+                document.documentElement.style.setProperty('--accent-glow', tier.glow);
+
+                els.gaugeActiveArc.style.stroke = tier.accent;
+                els.brandBadge.style.backgroundColor = tier.glow;
+                els.brandBadge.style.borderColor = `${tier.accent}55`;
+                els.brandIcon.style.color = tier.accent;
+                els.fingerprintDot.style.backgroundColor = tier.accent;
+            }
+
+            if (tierChanged || els.tierZoneBadge.textContent.trim() !== tier.zone) {
+                els.tierZoneBadge.textContent = tier.zone;
+                els.tierZoneBadge.className = `h-[20px] px-2.5 inline-flex items-center justify-center rounded-full text-[10px] font-bold uppercase tracking-wider border mb-1 transition-colors duration-300 whitespace-nowrap ${tier.pillClass}`;
+
+                els.equivEmoji.textContent = tier.emoji;
+                els.equivTitle.textContent = tier.title;
+                els.vibeBadge.textContent = tier.vibe;
+                els.vibeBadge.className = `text-[10px] font-bold px-2 py-0.5 rounded-md border truncate max-w-[115px] transition-colors duration-300 ${tier.pillClass}`;
+            }
+
+            if (els.fingerprintText.textContent !== state.dominantProfile) {
+                els.fingerprintText.textContent = state.dominantProfile;
+            }
+
             const niosh = getNioshExposure(db);
-            els.safeTimeText.textContent = niosh.label;
-            els.safeSubText.textContent = niosh.sub;
-            els.dosePctText.textContent = `${state.sessionDosePct.toFixed(1)}%`;
-            els.doseProgressBar.style.width = `${clamp(state.sessionDosePct, 0, 100)}%`;
+            if (els.safeTimeText.textContent !== niosh.label) {
+                els.safeTimeText.textContent = niosh.label;
+            }
+            if (els.safeSubText.textContent !== niosh.sub) {
+                els.safeSubText.textContent = niosh.sub;
+            }
+
+            const doseStr = `${state.sessionDosePct.toFixed(1)}%`;
+            if (els.dosePctText.textContent !== doseStr) {
+                els.dosePctText.textContent = doseStr;
+            }
             els.doseProgressBar.style.backgroundColor = state.sessionDosePct > 50 ? '#f43f5e' : tier.accent;
 
-            // Stats Row (Min | Rolling 30s Avg | Peak)
-            els.statMin.textContent = state.minDb !== null ? state.minDb : '--';
-            els.statPeak.textContent = state.peakDb !== null ? state.peakDb : '--';
-            if (state.rolling30s.length > 0) {
-                const avg30 = state.rolling30s.reduce((acc, s) => acc + s.db, 0) / state.rolling30s.length;
-                els.statAvg30.textContent = avg30.toFixed(1);
+            // Update Scale Drawer row highlight via color/background/box-shadow ONLY (never rebuild DOM)
+            if (isModalOpen(els.scaleModal)) {
+                updateScaleHighlightStyles();
             }
+        }
 
-            // Highlight active row if Scale Drawer is open
-            if (!els.scaleModal.classList.contains('hidden')) {
-                renderScaleList(tier.id);
-            }
+        // Pre-build Scale Drawer DOM once on load — zero DOM churn during live mic!
+        function initScaleListDOM() {
+            els.scaleListContainer.innerHTML = '';
+            state.scaleRowEls = {};
+
+            NOISE_TIERS.forEach(t => {
+                const row = document.createElement('div');
+                row.className = 'h-[62px] px-3.5 rounded-2xl flex items-center justify-between gap-3 transition-colors duration-200 select-none';
+                row.style.backgroundColor = 'rgba(255, 255, 255, 0.03)';
+                row.style.boxShadow = 'inset 0 0 0 1px rgba(255, 255, 255, 0.06)';
+
+                row.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="text-2xl shrink-0 leading-none">${t.emoji}</span>
+                        <div class="min-w-0">
+                            <h4 class="scale-row-title text-xs font-bold text-slate-200 truncate transition-colors">${t.title}</h4>
+                            <span class="text-[11px] text-slate-400 block truncate">Vibe: ${t.vibe}</span>
+                        </div>
+                    </div>
+                    <span class="font-mono tabular-nums-strict text-[11px] font-bold px-2.5 py-1 rounded-lg shrink-0" style="background:${t.glow};color:${t.accent}">${t.range}</span>
+                `;
+
+                els.scaleListContainer.appendChild(row);
+                state.scaleRowEls[t.id] = {
+                    row,
+                    titleEl: row.querySelector('.scale-row-title'),
+                    tier: t
+                };
+            });
+
+            updateScaleHighlightStyles();
+        }
+
+        // Highlights active Scale row using ONLY background-color, color, and inset box-shadow
+        function updateScaleHighlightStyles() {
+            const activeId = state.mode === 'standby' ? null : NOISE_TIERS[state.displayedTierIndex].id;
+            Object.keys(state.scaleRowEls).forEach(id => {
+                const { row, titleEl, tier } = state.scaleRowEls[id];
+                const isActive = id === activeId;
+                if (isActive) {
+                    row.style.backgroundColor = 'rgba(255, 255, 255, 0.11)';
+                    row.style.boxShadow = `inset 0 0 0 1.5px ${tier.accent}`;
+                    titleEl.style.color = '#ffffff';
+                } else {
+                    row.style.backgroundColor = 'rgba(255, 255, 255, 0.03)';
+                    row.style.boxShadow = 'inset 0 0 0 1px rgba(255, 255, 255, 0.06)';
+                    titleEl.style.color = '#cbd5e1';
+                }
+            });
         }
 
         function resizeCanvas() {
             const dpr = window.devicePixelRatio || 1;
             const rect = els.visualizerCanvas.getBoundingClientRect();
             if (rect.width > 0 && rect.height > 0) {
-                els.visualizerCanvas.width = rect.width * dpr;
-                els.visualizerCanvas.height = rect.height * dpr;
+                const targetW = Math.round(rect.width * dpr);
+                const targetH = Math.round(rect.height * dpr);
+                if (els.visualizerCanvas.width !== targetW || els.visualizerCanvas.height !== targetH) {
+                    els.visualizerCanvas.width = targetW;
+                    els.visualizerCanvas.height = targetH;
+                }
             }
             drawVisualizer();
         }
@@ -1571,9 +1818,10 @@
             const ctx = canvas.getContext('2d');
             const w = canvas.width;
             const h = canvas.height;
+            if (!w || !h) return;
             ctx.clearRect(0, 0, w, h);
 
-            const tier = getTier(state.smoothedDb);
+            const tier = NOISE_TIERS[state.displayedTierIndex] || NOISE_TIERS[0];
 
             if (state.activeTab === 'spectrum') {
                 const bars = 32;
@@ -1604,7 +1852,6 @@
                 }
                 ctx.globalAlpha = 1;
             } else {
-                // 30s Rolling History Chart
                 ctx.strokeStyle = 'rgba(255,255,255,0.06)';
                 ctx.lineWidth = 1;
                 [45, 70, 95].forEach(ref => {
@@ -1651,7 +1898,6 @@
         // 9. 30-SECOND SPOT CAPTURE & GEOJSON SNAPSHOT WORKFLOW
         // =========================================================================
         function handleLogSpotClick() {
-            // Ensure audio or demo is active before capturing
             if (state.mode === 'standby') {
                 startLiveMic().then(() => {
                     if (state.mode !== 'standby') beginFresh30sCapture();
@@ -1659,26 +1905,27 @@
                 return;
             }
 
-            // Check if >= 28 seconds (~110 samples) of continuous readings already exist
             const has30sBuffer = state.rolling30s.length >= 112;
             if (has30sBuffer && !state.isCapturingSpot) {
-                els.bufferChoiceModal.classList.remove('hidden');
+                openModal(els.bufferChoiceModal);
             } else if (!state.isCapturingSpot) {
                 beginFresh30sCapture();
             }
         }
 
         function beginFresh30sCapture() {
-            els.bufferChoiceModal.classList.add('hidden');
+            closeModal(els.bufferChoiceModal);
             state.isCapturingSpot = true;
             state.captureStartTime = performance.now();
             state.captureSamples = [];
 
-            els.captureTrackArc.classList.remove('hidden');
-            els.captureProgressArc.classList.remove('hidden');
-            els.captureProgressArc.style.strokeDashoffset = '511';
+            els.captureTrackArc.classList.remove('opacity-0');
+            els.captureProgressArc.classList.remove('opacity-0');
+            els.captureProgressArc.style.strokeDashoffset = '494.3';
+
+            els.gaugeIdleFooter.classList.add('hidden');
             els.captureCountdownBar.classList.remove('hidden');
-            els.captureCountdownText.textContent = 'Capturing 30s Avg: 30s left...';
+            els.captureCountdownText.textContent = 'Capturing 30s: 30s left';
         }
 
         function updateSpotCaptureProgress(now) {
@@ -1686,8 +1933,11 @@
             const pct = clamp(elapsed / 30, 0, 1);
             const remaining = Math.max(0, Math.ceil(30 - elapsed));
 
-            els.captureProgressArc.style.strokeDashoffset = (511 * (1 - pct)).toFixed(1);
-            els.captureCountdownText.textContent = `Capturing 30s Avg: ${remaining}s left...`;
+            els.captureProgressArc.style.strokeDashoffset = (494.3 * (1 - pct)).toFixed(1);
+            const txt = `Capturing 30s: ${remaining}s left`;
+            if (els.captureCountdownText.textContent !== txt) {
+                els.captureCountdownText.textContent = txt;
+            }
 
             if (elapsed >= 30) {
                 completeSpotCapture(state.captureSamples);
@@ -1697,9 +1947,10 @@
         function cancelSpotCapture() {
             state.isCapturingSpot = false;
             state.captureSamples = [];
-            els.captureTrackArc.classList.add('hidden');
-            els.captureProgressArc.classList.add('hidden');
+            els.captureTrackArc.classList.add('opacity-0');
+            els.captureProgressArc.classList.add('opacity-0');
             els.captureCountdownBar.classList.add('hidden');
+            els.gaugeIdleFooter.classList.remove('hidden');
         }
 
         function completeSpotCapture(sampleList) {
@@ -1715,7 +1966,6 @@
             const minDb = Number(Math.min(...dbValues).toFixed(1));
             const peakDb = Number(Math.max(...dbValues).toFixed(1));
 
-            // Majority vote for dominant profile over the 30s window
             const counts = {};
             let topProfile = state.dominantProfile;
             let maxCount = 0;
@@ -1768,7 +2018,7 @@
             els.placeNoteInput.value = '';
 
             renderGpsSectionUI();
-            els.snapshotModal.classList.remove('hidden');
+            openModal(els.snapshotModal);
 
             if (state.includeGps && !state.rawCoords) {
                 fetchGpsCoordinates();
@@ -1796,7 +2046,7 @@
                     };
                     renderGpsSectionUI();
                 },
-                (err) => {
+                () => {
                     state.rawCoords = null;
                     els.gpsCoordText.textContent = 'Location skipped / denied';
                     els.gpsAccuracyText.textContent = 'Saves cleanly with null geometry';
@@ -1808,7 +2058,6 @@
         function getFormattedCoordinates() {
             if (!state.includeGps || !state.rawCoords) return null;
             if (state.privacyMode === 'grid') {
-                // ~100m Privacy Grid: round to 3 decimal places (0.001 deg)
                 return {
                     lat: Number(state.rawCoords.lat.toFixed(3)),
                     lng: Number(state.rawCoords.lng.toFixed(3)),
@@ -1826,18 +2075,25 @@
 
         function renderGpsSectionUI() {
             els.includeGpsToggle.checked = state.includeGps;
-            if (state.includeGps) {
-                els.gpsControlsSection.classList.remove('hidden');
-            } else {
-                els.gpsControlsSection.classList.add('hidden');
-            }
+            els.gpsControlsSection.classList.toggle('hidden', !state.includeGps);
 
+            // Highlight active privacy mode using ONLY background-color, color & inset box-shadow
             if (state.privacyMode === 'grid') {
-                els.privacyGridBtn.className = 'py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 transition';
-                els.privacyExactBtn.className = 'py-1.5 rounded-lg text-slate-400 hover:text-white transition';
+                els.privacyGridBtn.style.backgroundColor = 'rgba(16, 185, 129, 0.2)';
+                els.privacyGridBtn.style.color = '#6ee7b7';
+                els.privacyGridBtn.style.boxShadow = 'inset 0 0 0 1px rgba(16, 185, 129, 0.4)';
+
+                els.privacyExactBtn.style.backgroundColor = 'transparent';
+                els.privacyExactBtn.style.color = '#94a3b8';
+                els.privacyExactBtn.style.boxShadow = 'none';
             } else {
-                els.privacyExactBtn.className = 'py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/30 transition';
-                els.privacyGridBtn.className = 'py-1.5 rounded-lg text-slate-400 hover:text-white transition';
+                els.privacyExactBtn.style.backgroundColor = 'rgba(14, 165, 233, 0.2)';
+                els.privacyExactBtn.style.color = '#7dd3fc';
+                els.privacyExactBtn.style.boxShadow = 'inset 0 0 0 1px rgba(14, 165, 233, 0.4)';
+
+                els.privacyGridBtn.style.backgroundColor = 'transparent';
+                els.privacyGridBtn.style.color = '#94a3b8';
+                els.privacyGridBtn.style.boxShadow = 'none';
             }
 
             const coords = getFormattedCoordinates();
@@ -1847,13 +2103,27 @@
             }
         }
 
+        function syncCategoryPillsUI() {
+            els.catPills.forEach(p => {
+                const active = p.getAttribute('data-cat') === state.selectedCategory;
+                if (active) {
+                    p.style.backgroundColor = 'rgba(16, 185, 129, 0.2)';
+                    p.style.color = '#a7f3d0';
+                    p.style.boxShadow = 'inset 0 0 0 1px rgba(52, 211, 153, 0.45)';
+                } else {
+                    p.style.backgroundColor = 'rgba(255, 255, 255, 0.04)';
+                    p.style.color = '#cbd5e1';
+                    p.style.boxShadow = 'inset 0 0 0 1px rgba(255, 255, 255, 0.08)';
+                }
+            });
+        }
+
         function saveSnapshotFeature() {
             if (!state.pendingSnapshot) return;
             const snap = state.pendingSnapshot;
             const loc = getFormattedCoordinates();
-            const placeName = els.placeNoteInput.value.trim() || `${ state.selectedCategory } Spot`;
+            const placeName = els.placeNoteInput.value.trim() || `${state.selectedCategory} Spot`;
 
-            // Construct valid RFC 7946 GeoJSON Feature ([longitude, latitude] order!)
             const feature = {
                 type: 'Feature',
                 id: snap.id,
@@ -1889,7 +2159,7 @@
             state.geojson.features.unshift(feature);
             saveGeoJsonToStorage();
 
-            els.snapshotModal.classList.add('hidden');
+            closeModal(els.snapshotModal);
             state.pendingSnapshot = null;
             showToast(`Saved "${placeName}" (${snap.avg_db_30s} dB) to GeoJSON Logbook!`);
         }
@@ -1898,8 +2168,7 @@
         // 11. GEOJSON LOGBOOK, GOOGLE SHEETS PUSH, EXPORTS & POSTCARD PNG
         // =========================================================================
         function updateSpotBadges() {
-            const count = state.geojson.features.length;
-            els.spotCountBadge.textContent = count;
+            els.spotCountBadge.textContent = String(state.geojson.features.length);
         }
 
         function renderLogbookDrawer() {
@@ -1907,8 +2176,8 @@
             const total = features.length;
             const unsynced = features.filter(f => !f.properties?.synced_to_sheets).length;
 
-            els.logSummaryTotal.textContent = total;
-            els.logSummaryUnsynced.textContent = unsynced;
+            els.logSummaryTotal.textContent = String(total);
+            els.logSummaryUnsynced.textContent = String(unsynced);
 
             if (total > 0) {
                 const mean = features.reduce((acc, f) => acc + (Number(f.properties.avg_db_30s) || 0), 0) / total;
@@ -1940,37 +2209,36 @@
                     ? `${f.geometry.coordinates[1]}, ${f.geometry.coordinates[0]}`
                     : 'No GPS';
                 const syncPill = p.synced_to_sheets
-                    ? `<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">Synced</span>`
-                    : `<span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-semibold">Local</span>`;
+                    ? `<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold shrink-0">Synced</span>`
+                    : `<span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-semibold shrink-0">Local</span>`;
 
                 return `
                     <div class="p-3.5 rounded-2xl bg-slate-950/75 border border-white/10 space-y-2">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5">
-                                    <span>${p.emoji || '📍'}</span>
+                                    <span class="shrink-0">${p.emoji || '📍'}</span>
                                     <h4 class="text-xs font-bold text-white truncate">${escapeHtml(p.place_name)}</h4>
                                     ${syncPill}
                                 </div>
-                                <p class="text-[10px] text-slate-400 font-mono mt-0.5">${p.category} • ${new Date(p.timestamp).toLocaleString()}</p>
+                                <p class="text-[10px] text-slate-400 font-mono tabular-nums-strict mt-0.5 truncate">${escapeHtml(p.category)} • ${new Date(p.timestamp).toLocaleString()}</p>
                             </div>
                             <div class="text-right shrink-0">
-                                <span class="font-mono text-base font-extrabold" style="color:${tier.accent}">${p.avg_db_30s}</span>
-                                <span class="text-[10px] font-mono text-slate-400 block">${p.weighting}</span>
+                                <span class="font-mono tabular-nums-strict text-base font-extrabold" style="color:${tier.accent}">${p.avg_db_30s}</span>
+                                <span class="text-[10px] font-mono text-slate-400 block">${escapeHtml(p.weighting)}</span>
                             </div>
                         </div>
                         <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/5 text-[10px] text-slate-400">
-                            <span class="font-mono truncate">📍 ${coordsText} • Leq ${p.leq_db_30s}dB</span>
+                            <span class="font-mono tabular-nums-strict truncate">📍 ${coordsText} • Leq ${p.leq_db_30s}dB</span>
                             <div class="flex items-center gap-1.5 shrink-0">
-                                <button data-share-id="${p.id}" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 font-semibold">Postcard</button>
-                                <button data-del-id="${p.id}" class="px-2 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 font-semibold">Delete</button>
+                                <button type="button" data-share-id="${p.id}" class="h-7 px-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 font-semibold transition-colors">Postcard</button>
+                                <button type="button" data-del-id="${p.id}" class="h-7 px-2.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 font-semibold transition-colors">Delete</button>
                             </div>
                         </div>
                     </div>
                 `;
             }).join('');
 
-            // Bind Share Postcard & Delete buttons
             els.spotsListContainer.querySelectorAll('[data-share-id]').forEach(btn => {
                 btn.addEventListener('click', () => generateSpotPostcard(btn.getAttribute('data-share-id')));
             });
@@ -2043,7 +2311,6 @@
                     rows: targets.map(flattenFeatureForSheets)
                 };
 
-                // Simple text/plain POST with mode: 'no-cors' avoids CORS preflight failures on GitHub Pages
                 await fetch(url, {
                     method: 'POST',
                     mode: 'no-cors',
@@ -2101,7 +2368,6 @@
             showToast('Downloaded sonicsense-spots.csv');
         }
 
-        // Generate sleek shareable PNG Sound Postcard via HTML5 Canvas
         function generateSpotPostcard(spotId) {
             const feature = state.geojson.features.find(f => f.properties.id === spotId);
             if (!feature) return;
@@ -2113,7 +2379,6 @@
             c.height = 900;
             const ctx = c.getContext('2d');
 
-            // Dark obsidian background + dynamic accent glow
             ctx.fillStyle = '#070b14';
             ctx.fillRect(0, 0, c.width, c.height);
 
@@ -2123,19 +2388,16 @@
             ctx.fillStyle = radGrad;
             ctx.fillRect(0, 0, c.width, c.height);
 
-            // Outer Card Frame
             ctx.strokeStyle = 'rgba(255,255,255,0.14)';
             ctx.lineWidth = 3;
             ctx.beginPath();
             ctx.roundRect(40, 40, 640, 820, 40);
             ctx.stroke();
 
-            // Header
             ctx.fillStyle = '#94a3b8';
             ctx.font = '700 22px Inter, sans-serif';
             ctx.fillText('SONICSENSE ACOUSTIC SNAPSHOT', 85, 110);
 
-            // Place Title & Category
             ctx.fillStyle = '#ffffff';
             ctx.font = '800 38px Inter, sans-serif';
             ctx.fillText(String(p.place_name).slice(0, 28), 85, 175);
@@ -2147,7 +2409,6 @@
                 : `${p.category} • Local Spot`;
             ctx.fillText(locLabel, 85, 215);
 
-            // Giant dB Number
             ctx.fillStyle = '#ffffff';
             ctx.font = '800 170px JetBrains Mono, monospace';
             ctx.fillText(`${p.avg_db_30s}`, 85, 425);
@@ -2156,7 +2417,6 @@
             ctx.font = '700 36px JetBrains Mono, monospace';
             ctx.fillText(`${p.weighting} (30s Avg) • Leq ${p.leq_db_30s} dB`, 85, 480);
 
-            // Relatable Equivalent Box
             ctx.fillStyle = 'rgba(255,255,255,0.06)';
             ctx.beginPath();
             ctx.roundRect(85, 535, 550, 175, 26);
@@ -2171,9 +2431,8 @@
             ctx.fillText(`Vibe: ${p.vibe_score}  |  ${p.dominant_profile}`, 115, 642);
             ctx.fillStyle = '#94a3b8';
             ctx.font = '500 20px JetBrains Mono, monospace';
-            ctx.fillText(`Min ${p.min_db_30s} dB  •  Peak ${p.peak_db_30s} dB  •  Safe: ${p.safe_exposure}`, 115, 682);
+            ctx.fillText(`Min ${p.min_db_30s} dB  •  Peak ${p.peak_db_30s} dB  •  ${p.safe_exposure}`, 115, 682);
 
-            // Timestamp Footer
             ctx.fillStyle = '#64748b';
             ctx.font = '500 20px JetBrains Mono, monospace';
             ctx.fillText(new Date(p.timestamp).toLocaleString(), 85, 800);
@@ -2198,7 +2457,7 @@
         }
 
         // =========================================================================
-        // 12. CALIBRATION, QUIET ROOM AUTO-CAL & UI BINDINGS
+        // 12. CALIBRATION, QUIET ROOM AUTO-CAL & ROCK-STEADY UI BINDINGS
         // =========================================================================
         function startQuietRoomCalibration() {
             if (state.mode === 'standby') {
@@ -2239,8 +2498,8 @@
             els.dbUnitLabel.textContent = wLabel;
             els.aWeightingToggle.checked = state.aWeighting;
 
-            const sign = state.calibrationOffset > 0 ? '+' : '';
-            els.calibMiniTag.textContent = `• ${sign}${state.calibrationOffset}dB`;
+            const sign = state.calibrationOffset >= 0 ? '+' : '';
+            els.calibMiniTag.textContent = `${sign}${state.calibrationOffset}dB`;
             els.calibValDisplay.textContent = `${sign}${state.calibrationOffset} dB`;
             els.calibSlider.value = state.calibrationOffset;
 
@@ -2252,53 +2511,43 @@
             els.holdBtn.disabled = !active;
 
             if (state.mode === 'mic') {
-                els.statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
+                els.statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
                 els.statusLabel.textContent = 'Live Mic Active';
-                els.simActiveTag.classList.add('hidden');
-                els.primaryMicBtn.className = 'flex-1 py-3.5 px-4 rounded-2xl bg-rose-500 hover:bg-rose-400 active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-rose-500/20 flex items-center justify-center gap-2 transition-all';
-                els.primaryMicBtn.innerHTML = `<i data-lucide="square" class="w-4 h-4 fill-current"></i><span>Stop Live Mic</span>`;
+                els.simActiveTag.classList.add('opacity-0');
+                els.primaryMicBtn.className = 'flex-1 h-12 px-4 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-rose-500/20 flex items-center justify-center gap-2 transition-colors';
+                els.primaryMicIconWrap.innerHTML = `<i data-lucide="square" class="w-4 h-4 fill-current"></i>`;
+                els.primaryMicLabel.textContent = 'Stop Live Mic';
             } else if (state.mode === 'sim') {
-                els.statusDot.className = 'w-2 h-2 rounded-full bg-indigo-400 animate-pulse shrink-0';
+                els.statusDot.className = 'w-2 h-2 rounded-full bg-indigo-400 shrink-0';
                 els.statusLabel.textContent = `Simulating ${state.simBaseDb} dB`;
-                els.simActiveTag.classList.remove('hidden');
-                els.primaryMicBtn.className = 'flex-1 py-3.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition-all';
-                els.primaryMicBtn.innerHTML = `<i data-lucide="mic" class="w-4 h-4"></i><span>Switch to Live Mic</span>`;
+                els.simActiveTag.classList.remove('opacity-0');
+                els.primaryMicBtn.className = 'flex-1 h-12 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition-colors';
+                els.primaryMicIconWrap.innerHTML = `<i data-lucide="mic" class="w-4 h-4"></i>`;
+                els.primaryMicLabel.textContent = 'Switch to Live Mic';
             } else {
                 els.statusDot.className = 'w-2 h-2 rounded-full bg-slate-500 shrink-0';
                 els.statusLabel.textContent = 'Standby';
-                els.simActiveTag.classList.add('hidden');
-                els.primaryMicBtn.className = 'flex-1 py-3.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition-all';
-                els.primaryMicBtn.innerHTML = `<i data-lucide="mic" class="w-4 h-4"></i><span>Start Live Mic</span>`;
+                els.simActiveTag.classList.add('opacity-0');
+                els.primaryMicBtn.className = 'flex-1 h-12 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition-colors';
+                els.primaryMicIconWrap.innerHTML = `<i data-lucide="mic" class="w-4 h-4"></i>`;
+                els.primaryMicLabel.textContent = 'Start Live Mic';
             }
 
+            // Style preset buttons using background/color/boxShadow only (zero border-width or font-weight shifts)
             els.simChips.forEach(chip => {
                 const isMatch = state.mode === 'sim' && Number(chip.getAttribute('data-sim-db')) === state.simBaseDb;
-                chip.className = isMatch
-                    ? 'sim-chip shrink-0 px-2.5 py-1.5 rounded-xl bg-indigo-500/25 border border-indigo-400/40 text-[11px] font-bold text-white transition'
-                    : 'sim-chip shrink-0 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium text-slate-200 transition';
+                if (isMatch) {
+                    chip.style.backgroundColor = 'rgba(99, 102, 241, 0.25)';
+                    chip.style.color = '#ffffff';
+                    chip.style.boxShadow = 'inset 0 0 0 1px rgba(129, 140, 248, 0.55)';
+                } else {
+                    chip.style.backgroundColor = '';
+                    chip.style.color = '';
+                    chip.style.boxShadow = '';
+                }
             });
 
-            lucide.createIcons();
-        }
-
-        function renderScaleList(activeId) {
-            els.scaleListContainer.innerHTML = NOISE_TIERS.map(t => {
-                const active = state.mode !== 'standby' && t.id === activeId;
-                return `
-                    <div class="p-3 rounded-2xl border flex items-center justify-between gap-3 transition ${
-                        active ? 'bg-white/15 border-white/35 shadow-lg' : 'bg-white/[0.03] border-white/5 opacity-80'
-                    }">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <span class="text-2xl shrink-0">${t.emoji}</span>
-                            <div class="min-w-0">
-                                <h4 class="text-xs font-bold text-white truncate">${t.title}</h4>
-                                <span class="text-[11px] text-slate-400">Vibe: ${t.vibe}</span>
-                            </div>
-                        </div>
-                        <span class="font-mono text-[11px] font-bold px-2 py-1 rounded-lg shrink-0" style="background:${t.glow};color:${t.accent}">${t.range}</span>
-                    </div>
-                `;
-            }).join('');
+            lucide.createIcons({ root: els.primaryMicIconWrap });
         }
 
         // =========================================================================
@@ -2321,7 +2570,7 @@
         });
 
         els.wakeLockBtn.addEventListener('click', () => toggleWakeLock());
-        els.closeToastBtn.addEventListener('click', () => els.toastBanner.classList.add('hidden'));
+        els.closeToastBtn.addEventListener('click', hideToast);
 
         els.quickWeightingToggle.addEventListener('click', () => {
             state.aWeighting = !state.aWeighting;
@@ -2332,15 +2581,15 @@
 
         els.tabSpectrumBtn.addEventListener('click', () => {
             state.activeTab = 'spectrum';
-            els.tabSpectrumBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 text-white transition';
-            els.tabHistoryBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition';
+            els.tabSpectrumBtn.className = 'h-6 px-2.5 rounded-lg text-[11px] font-semibold bg-white/10 text-white transition-colors';
+            els.tabHistoryBtn.className = 'h-6 px-2.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-colors';
             drawVisualizer();
         });
 
         els.tabHistoryBtn.addEventListener('click', () => {
             state.activeTab = 'history';
-            els.tabHistoryBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 text-white transition';
-            els.tabSpectrumBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition';
+            els.tabHistoryBtn.className = 'h-6 px-2.5 rounded-lg text-[11px] font-semibold bg-white/10 text-white transition-colors';
+            els.tabSpectrumBtn.className = 'h-6 px-2.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-colors';
             drawVisualizer();
         });
 
@@ -2361,16 +2610,16 @@
             els.statPeak.textContent = '--';
             els.dosePctText.textContent = '0.0%';
             els.doseProgressBar.style.width = '0%';
-            els.peakMarkerDot.setAttribute('cx', '36.5');
-            els.peakMarkerDot.setAttribute('cy', '164');
+            els.peakMarkerDot.setAttribute('cx', '39.9');
+            els.peakMarkerDot.setAttribute('cy', '176');
             drawVisualizer();
         });
 
         // 30s Spot Capture Events
         els.logSpotBtn.addEventListener('click', handleLogSpotClick);
-        els.closeBufferChoiceBtn.addEventListener('click', () => els.bufferChoiceModal.classList.add('hidden'));
+        els.closeBufferChoiceBtn.addEventListener('click', () => closeModal(els.bufferChoiceModal));
         els.useExistingBufferBtn.addEventListener('click', () => {
-            els.bufferChoiceModal.classList.add('hidden');
+            closeModal(els.bufferChoiceModal);
             completeSpotCapture(state.rolling30s);
         });
         els.runFreshCountdownBtn.addEventListener('click', beginFresh30sCapture);
@@ -2378,7 +2627,7 @@
         els.cancelCaptureBtn.addEventListener('click', cancelSpotCapture);
 
         // Snapshot Modal Events
-        els.closeSnapshotModalBtn.addEventListener('click', () => els.snapshotModal.classList.add('hidden'));
+        els.closeSnapshotModalBtn.addEventListener('click', () => closeModal(els.snapshotModal));
         els.includeGpsToggle.addEventListener('change', (e) => {
             state.includeGps = e.target.checked;
             renderGpsSectionUI();
@@ -2391,12 +2640,7 @@
         els.catPills.forEach(pill => {
             pill.addEventListener('click', () => {
                 state.selectedCategory = pill.getAttribute('data-cat');
-                els.catPills.forEach(p => {
-                    const active = p.getAttribute('data-cat') === state.selectedCategory;
-                    p.className = active
-                        ? 'cat-pill px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold transition'
-                        : 'cat-pill px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs font-medium transition';
-                });
+                syncCategoryPillsUI();
             });
         });
 
@@ -2405,9 +2649,9 @@
         // Logbook & Google Sheets Webhook Events
         els.openLogbookBtn.addEventListener('click', () => {
             renderLogbookDrawer();
-            els.logbookModal.classList.remove('hidden');
+            openModal(els.logbookModal);
         });
-        els.closeLogbookBtn.addEventListener('click', () => els.logbookModal.classList.add('hidden'));
+        els.closeLogbookBtn.addEventListener('click', () => closeModal(els.logbookModal));
         els.toggleWebhookConfigBtn.addEventListener('click', () => els.webhookConfigPanel.classList.toggle('hidden'));
 
         els.copyAppsScriptBtn.addEventListener('click', () => {
@@ -2460,8 +2704,8 @@
         });
 
         // Settings & Scale Modal Events
-        els.openSettingsBtn.addEventListener('click', () => els.settingsModal.classList.remove('hidden'));
-        els.closeSettingsBtn.addEventListener('click', () => els.settingsModal.classList.add('hidden'));
+        els.openSettingsBtn.addEventListener('click', () => openModal(els.settingsModal));
+        els.closeSettingsBtn.addEventListener('click', () => closeModal(els.settingsModal));
         els.aWeightingToggle.addEventListener('change', (e) => {
             state.aWeighting = e.target.checked;
             wireWeightingChain();
@@ -2485,22 +2729,22 @@
         });
 
         els.openScaleBtn.addEventListener('click', () => {
-            renderScaleList(getTier(state.smoothedDb).id);
-            els.scaleModal.classList.remove('hidden');
+            updateScaleHighlightStyles();
+            openModal(els.scaleModal);
         });
-        els.closeScaleBtn.addEventListener('click', () => els.scaleModal.classList.add('hidden'));
+        els.closeScaleBtn.addEventListener('click', () => closeModal(els.scaleModal));
 
-        // Close backdrop taps
+        // Backdrop tap closes active modal
         [els.bufferChoiceModal, els.snapshotModal, els.logbookModal, els.settingsModal, els.scaleModal].forEach(modal => {
             modal.addEventListener('click', (e) => {
-                if (e.target === modal) modal.classList.add('hidden');
+                if (e.target === modal) closeModal(modal);
             });
         });
 
         window.onload = function () {
             lucide.createIcons();
+            initScaleListDOM();
             loadPersistedState();
-            renderScaleList('whisper');
             resizeCanvas();
             window.addEventListener('resize', resizeCanvas);
         };
