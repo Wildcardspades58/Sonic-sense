@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SonicSense — Mobile Noise Meter</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        :root {
+            --accent-color: #10b981;
+            --accent-glow: rgba(16, 185, 129, 0.25);
+        }
+
+        body {
+            background-color: #070b14;
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Dynamic Background Glow */
+        .ambient-orb {
+            background: radial-gradient(circle at 50% 30%, var(--accent-glow), transparent 70%);
+            transition: background 0.5s ease;
+        }
+
+        /* Glassmorphic Card */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px var(--accent-glow);
+            transition: background 0.2s ease, transform 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:active {
+            transform: scale(1.18);
+        }
+
+        /* Gauge SVG Arc Transition */
+        .gauge-arc {
+            transition: stroke-dashoffset 0.08s linear, stroke 0.35s ease;
+        }
+
+        /* Hide Scrollbar for clean mobile chips */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            70% { transform: scale(1.15); opacity: 0; }
+            100% { transform: scale(1.15); opacity: 0; }
+        }
+        .live-pulse::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 9999px;
+            border: 2px solid var(--accent-color);
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-emerald-500/30 flex flex-col items-center justify-start sm:py-6">
+
+    <!-- Dynamic Ambient Background -->
+    <div id="ambientBg" class="fixed inset-0 pointer-events-none ambient-orb z-0"></div>
+
+    <!-- Main Mobile-First Container -->
+    <main class="relative z-10 w-full max-w-md min-h-screen sm:min-h-0 sm:rounded-[2.25rem] sm:border sm:border-white/10 bg-slate-950/80 backdrop-blur-2xl shadow-2xl flex flex-col justify-between overflow-hidden">
+
+        <!-- Top Header Bar -->
+        <header class="px-5 pt-5 pb-3 flex items-center justify-between border-b border-white/5">
+            <div class="flex items-center gap-2.5">
+                <div id="brandBadge" class="w-9 h-9 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center transition-colors duration-300">
+                    <i data-lucide="activity" id="brandIcon" class="w-5 h-5 text-emerald-400 transition-colors duration-300"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold tracking-tight text-white leading-none">SonicSense</h1>
+                    <div class="flex items-center gap-1.5 mt-1">
+                        <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-500 transition-colors"></span>
+                        <span id="statusLabel" class="text-[11px] font-medium text-slate-400">Standby • Ready</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Calibration Button -->
+                <button id="calibrateToggleBtn" aria-label="Calibrate Microphone" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-300 transition flex items-center gap-1.5 text-xs font-medium">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                    <span id="offsetBadge" class="font-mono text-[11px] text-slate-400">0dB</span>
+                </button>
+                <!-- All Tiers Scale Drawer Button -->
+                <button id="openScaleBtn" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-300 transition flex items-center gap-1.5 text-xs font-medium">
+                    <i data-lucide="layers" class="w-4 h-4"></i>
+                    <span>Scale</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Collapsible Calibration Panel -->
+        <div id="calibrationDrawer" class="hidden px-5 py-3.5 bg-slate-900/90 border-b border-white/10 transition-all">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+                    <i data-lucide="gauge" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    Mic Sensitivity Offset
+                </span>
+                <div class="flex items-center gap-2">
+                    <span id="calibrationValText" class="text-xs font-mono font-bold text-emerald-400">0 dB</span>
+                    <button id="resetCalibBtn" class="text-[11px] px-2 py-0.5 rounded-md bg-white/5 hover:bg-white/10 text-slate-300">Reset</button>
+                </div>
+            </div>
+            <input id="calibrationSlider" type="range" min="-25" max="25" step="1" value="0" class="w-full">
+            <div class="flex justify-between text-[10px] text-slate-500 mt-1 font-mono">
+                <span>-25 dB</span>
+                <span>Default (0)</span>
+                <span>+25 dB</span>
+            </div>
+        </div>
+
+        <!-- Inline Error / Info Toast Banner -->
+        <div id="messageBanner" class="hidden mx-5 mt-3 p-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-200 text-xs flex items-start justify-between gap-2">
+            <div class="flex items-start gap-2">
+                <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                <p id="messageBannerText" class="leading-relaxed">Microphone permission was denied. Switched to interactive Demo Mode so you can explore real-time levels.</p>
+            </div>
+            <button id="closeBannerBtn" class="text-amber-300 hover:text-white p-0.5">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Main Scrollable Content Area -->
+        <div class="px-5 py-4 space-y-4 flex-1 overflow-y-auto">
+
+            <!-- Mode Switcher: Live Microphone vs Demo Simulator -->
+            <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-900/90 border border-white/10">
+                <button id="modeMicBtn" class="py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-white/10 text-white shadow">
+                    <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+                    Live Microphone
+                </button>
+                <button id="modeDemoBtn" class="py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all text-slate-400 hover:text-white">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    Simulate / Demo
+                </button>
+            </div>
+
+            <!-- Radial Arc Gauge & Live Spectrum Visualizer Card -->
+            <section class="glass-card rounded-3xl p-4 pt-5 relative overflow-hidden">
+                <!-- Frozen / Hold Pill Indicator -->
+                <div id="holdBadge" class="hidden absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
+                    <i data-lucide="snowflake" class="w-3 h-3"></i>
+                    Hold Active
+                </div>
+
+                <!-- Radial SVG Gauge -->
+                <div class="relative flex flex-col items-center justify-center">
+                    <svg viewBox="0 0 260 185" class="w-full max-w-[270px] overflow-visible">
+                        <defs>
+                            <linearGradient id="arcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#10b981" />
+                                <stop offset="50%" stop-color="#f59e0b" />
+                                <stop offset="100%" stop-color="#f43f5e" />
+                            </linearGradient>
+                            <filter id="glowFilter" x="-20%" y="-20%" width="140%" height="140%">
+                                <feGaussianBlur stdDeviation="4" result="blur" />
+                                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                            </filter>
+                        </defs>
+
+                        <!-- Background Track Arc (240 degrees) -->
+                        <path id="gaugeBgArc"
+                              d="M 34.7 165 A 110 110 0 1 1 225.3 165"
+                              fill="none"
+                              stroke="rgba(255,255,255,0.08)"
+                              stroke-width="16"
+                              stroke-linecap="round" />
+
+                        <!-- Subtle Tick Labels -->
+                        <text x="20" y="182" fill="#64748b" font-size="10" font-family="JetBrains Mono" text-anchor="middle">20</text>
+                        <text x="38" y="72" fill="#64748b" font-size="10" font-family="JetBrains Mono" text-anchor="middle">45</text>
+                        <text x="130" y="20" fill="#64748b" font-size="10" font-family="JetBrains Mono" text-anchor="middle">70</text>
+                        <text x="222" y="72" fill="#64748b" font-size="10" font-family="JetBrains Mono" text-anchor="middle">95</text>
+                        <text x="240" y="182" fill="#64748b" font-size="10" font-family="JetBrains Mono" text-anchor="middle">120</text>
+
+                        <!-- Active Value Arc -->
+                        <path id="gaugeActiveArc"
+                              class="gauge-arc"
+                              d="M 34.7 165 A 110 110 0 1 1 225.3 165"
+                              fill="none"
+                              stroke="#10b981"
+                              stroke-width="16"
+                              stroke-linecap="round"
+                              filter="url(#glowFilter)"
+                              stroke-dasharray="460.8"
+                              stroke-dashoffset="460.8" />
+
+                        <!-- Peak Marker Dot on Arc -->
+                        <circle id="peakMarkerDot" cx="34.7" cy="165" r="4.5" fill="#f8fafc" class=" opacity-80 transition-all duration-150" />
+                    </svg>
+
+                    <!-- Center Digital Readout -->
+                    <div class="absolute bottom-3 flex flex-col items-center text-center">
+                        <span id="intensityPill" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-1 transition-colors duration-300">
+                            Quiet Zone
+                        </span>
+                        <div class="flex items-baseline justify-center">
+                            <span id="dbNumber" class="font-mono text-6xl font-extrabold tracking-tighter text-white leading-none">--</span>
+                            <span class="font-mono text-lg font-semibold text-slate-400 ml-1">dB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Frequency Spectrum Bars Canvas -->
+                <div class="mt-3 pt-3 border-t border-white/5">
+                    <div class="flex items-center justify-between text-[10px] text-slate-400 font-medium mb-1.5 px-1">
+                        <span>LIVE FREQUENCY SPECTRUM</span>
+                        <span id="freqModeTag" class="font-mono text-slate-500">20Hz – 16kHz</span>
+                    </div>
+                    <div class="w-full h-14 rounded-2xl bg-slate-950/70 border border-white/5 p-1.5 overflow-hidden">
+                        <canvas id="spectrumCanvas" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Demo Simulator Controls (Shown when Simulate Mode is active) -->
+            <section id="demoControlsCard" class="hidden glass-card rounded-3xl p-4 space-y-3 border border-indigo-500/30 bg-indigo-950/20">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="wand-2" class="w-4 h-4 text-indigo-400"></i>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-indigo-200">Ambient Simulator</h2>
+                    </div>
+                    <label class="flex items-center gap-1.5 cursor-pointer text-xs text-slate-300">
+                        <input id="autoFluctuateToggle" type="checkbox" checked class="rounded accent-emerald-500">
+                        <span>Realistic Fluctuation</span>
+                    </label>
+                </div>
+
+                <!-- Preset Environment Chips -->
+                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <button data-sim-db="24" class="sim-preset shrink-0 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition">🍃 Whisper (24dB)</button>
+                    <button data-sim-db="38" class="sim-preset shrink-0 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition">📚 Library (38dB)</button>
+                    <button data-sim-db="54" class="sim-preset shrink-0 px-3 py-1.5 rounded-xl bg-white/15 border border-white/25 text-xs font-medium text-white transition">☕ Cozy Cafe (54dB)</button>
+                    <button data-sim-db="66" class="sim-preset shrink-0 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition">🍽️ Bistro (66dB)</button>
+                    <button data-sim-db="76" class="sim-preset shrink-0 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition">🚗 Traffic (76dB)</button>
+                    <button data-sim-db="86" class="sim-preset shrink-0 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition">🚇 Subway (86dB)</button>
+                    <button data-sim-db="98" class="sim-preset shrink-0 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition">🎸 Concert (98dB)</button>
+                    <button data-sim-db="112" class="sim-preset shrink-0 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition">🚨 Siren (112dB)</button>
+                </div>
+
+                <!-- Manual dB Slider -->
+                <div>
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-slate-400">Base Ambient Level</span>
+                        <span id="simSliderValue" class="font-mono font-bold text-white">54 dB</span>
+                    </div>
+                    <input id="simDbSlider" type="range" min="20" max="120" value="54" class="w-full">
+                </div>
+            </section>
+
+            <!-- Prominent "Sounds Like..." Relatable Real-World Equivalent Card -->
+            <section id="equivalentCard" class="glass-card rounded-3xl p-4 transition-all duration-300">
+                <div class="flex items-start gap-3.5">
+                    <div id="equivEmojiBox" class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-3xl shrink-0 shadow-inner transition-colors duration-300">
+                        🍃
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Sounds Like...</span>
+                            <span id="equivRangeBadge" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-lg bg-white/5 text-slate-300 border border-white/10">
+                                &lt; 30 dB
+                            </span>
+                        </div>
+                        <h2 id="equivTitle" class="text-lg font-bold text-white mt-0.5 truncate">Rustling Leaves & Whisper</h2>
+                        <p id="equivDesc" class="text-xs text-slate-300 leading-relaxed mt-1">
+                            Pin-drop stillness, gentle breathing, or distant wind through trees in a quiet park.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Hearing Exposure Guidance Footer -->
+                <div class="mt-3.5 pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 text-xs">
+                        <i data-lucide="shield-check" id="safetyIcon" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                        <span id="equivSafety" class="text-slate-300 font-medium text-[11px]">Safe for unlimited exposure — zero ear fatigue.</span>
+                    </div>
+                    <button id="compareAllLink" class="text-[11px] font-semibold text-emerald-400 hover:underline shrink-0">
+                        All Tiers →
+                    </button>
+                </div>
+            </section>
+
+            <!-- Live Session Metrics (Min / Avg / Peak) + Reset -->
+            <section class="grid grid-cols-3 gap-2.5">
+                <div class="glass-card rounded-2xl p-3 text-center">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Minimum</span>
+                    <div class="mt-1 font-mono text-xl font-bold text-emerald-400">
+                        <span id="statMin">--</span><span class="text-xs text-slate-500 ml-0.5">dB</span>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl p-3 text-center">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Average</span>
+                    <div class="mt-1 font-mono text-xl font-bold text-sky-400">
+                        <span id="statAvg">--</span><span class="text-xs text-slate-500 ml-0.5">dB</span>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl p-3 text-center relative">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Peak Max</span>
+                    <div class="mt-1 font-mono text-xl font-bold text-rose-400">
+                        <span id="statMax">--</span><span class="text-xs text-slate-500 ml-0.5">dB</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Rolling Time-Series dB History Chart -->
+            <section class="glass-card rounded-3xl p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-1.5">
+                        <i data-lucide="trending-up" class="w-3.5 h-3.5 text-slate-400"></i>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">30s Noise History</h3>
+                    </div>
+                    <button id="resetStatsBtn" class="text-[11px] font-semibold text-slate-400 hover:text-white px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 transition flex items-center gap-1">
+                        <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                        Reset Stats
+                    </button>
+                </div>
+                <div class="w-full h-24 rounded-2xl bg-slate-950/70 border border-white/5 p-2">
+                    <canvas id="historyCanvas" class="w-full h-full block"></canvas>
+                </div>
+            </section>
+        </div>
+
+        <!-- Sticky Bottom Primary Action Dock -->
+        <footer class="px-5 py-4 bg-slate-950/90 border-t border-white/10 flex items-center gap-3">
+            <!-- Hold / Freeze Reading Button -->
+            <button id="holdBtn" disabled class="px-4 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none active:scale-95 border border-white/10 text-slate-200 font-semibold text-xs flex items-center justify-center gap-2 transition">
+                <i data-lucide="pause" id="holdBtnIcon" class="w-4 h-4"></i>
+                <span id="holdBtnText">Hold</span>
+            </button>
+
+            <!-- Primary Start / Stop Button -->
+            <button id="primaryToggleBtn" class="relative flex-1 py-3.5 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2.5 transition-all">
+                <i data-lucide="mic" id="primaryBtnIcon" class="w-5 h-5"></i>
+                <span id="primaryBtnText">Start Measuring</span>
+            </button>
+        </footer>
+
+        <!-- Interactive Reference Scale Modal / Drawer -->
+        <div id="scaleModal" class="hidden fixed sm:absolute inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex flex-col justify-end">
+            <div class="bg-slate-900 border-t border-white/15 rounded-t-[2rem] max-h-[85%] flex flex-col shadow-2xl">
+                <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+                    <div>
+                        <h2 class="text-base font-bold text-white">Real-World Decibel Scale</h2>
+                        <p class="text-xs text-slate-400">Live tier highlights automatically as noise changes</p>
+                    </div>
+                    <button id="closeScaleBtn" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Dynamic Tier List Container -->
+                <div id="scaleTierList" class="p-4 space-y-2.5 overflow-y-auto">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // RELATABLE REAL-WORLD NOISE EQUIVALENT TIERS
+        // =========================================================================
+        const NOISE_TIERS = [
+            {
+                id: 'whisper',
+                min: 0,
+                max: 30,
+                rangeLabel: '< 30 dB',
+                emoji: '🍃',
+                title: 'Rustling Leaves & Whisper',
+                zone: 'Ultra Quiet',
+                description: 'Pin-drop stillness, soft breathing, or gentle wind rustling leaves in an empty park.',
+                safety: 'Safe for unlimited exposure — peaceful & restorative.',
+                color: '#10b981', // Emerald 500
+                glow: 'rgba(16, 185, 129, 0.25)',
+                badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+            },
+            {
+                id: 'library',
+                min: 30,
+                max: 45,
+                rangeLabel: '30 – 45 dB',
+                emoji: '📚',
+                title: 'Quiet Library & Soft Rain',
+                zone: 'Quiet Zone',
+                description: 'Hushed study room, gentle rainfall outside a window, or quiet refrigerator hum.',
+                safety: 'Safe all day — ideal level for deep focus and sleep.',
+                color: '#14b8a6', // Teal 500
+                glow: 'rgba(20, 184, 166, 0.25)',
+                badgeClass: 'bg-teal-500/15 text-teal-300 border-teal-500/30'
+            },
+            {
+                id: 'cafe',
+                min: 45,
+                max: 60,
+                rangeLabel: '45 – 60 dB',
+                emoji: '☕',
+                title: 'Cozy Cafe & Conversation',
+                zone: 'Comfortable',
+                description: 'Relaxed face-to-face chat at home, background acoustic music, or modern office.',
+                safety: 'Safe for unlimited daily exposure — comfortable vocal effort.',
+                color: '#06b6d4', // Cyan 500
+                glow: 'rgba(6, 182, 212, 0.25)',
+                badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+            },
+            {
+                id: 'restaurant',
+                min: 60,
+                max: 70,
+                rangeLabel: '60 – 70 dB',
+                emoji: '🍽️',
+                title: 'Busy Restaurant & Washer',
+                zone: 'Moderate',
+                description: 'Lively dinner bistro, clinking dishes, spin cycle of a washing machine, or TV audio.',
+                safety: 'Safe hearing level, though prolonged noise can feel tiring.',
+                color: '#eab308', // Yellow 500
+                glow: 'rgba(234, 179, 8, 0.25)',
+                badgeClass: 'bg-yellow-500/15 text-yellow-300 border-yellow-500/30'
+            },
+            {
+                id: 'traffic',
+                min: 70,
+                max: 80,
+                rangeLabel: '70 – 80 dB',
+                emoji: '🚗',
+                title: 'Vacuum Cleaner & City Traffic',
+                zone: 'Loud',
+                description: 'Standing near busy avenue traffic, running a household vacuum, or noisy alarm clock.',
+                safety: 'Annoying over hours — take quiet breaks to avoid fatigue.',
+                color: '#f59e0b', // Amber 500
+                glow: 'rgba(245, 158, 11, 0.28)',
+                badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+            },
+            {
+                id: 'subway',
+                min: 80,
+                max: 90,
+                rangeLabel: '80 – 90 dB',
+                emoji: '🚇',
+                title: 'Lawn Mower & Subway Train',
+                zone: 'Very Loud',
+                description: 'Screeching metro platform, gas lawn mower, kitchen blender, or shouting to be heard.',
+                safety: 'Caution: Limit continuous unprotected exposure to < 8 hours.',
+                color: '#f97316', // Orange 500
+                glow: 'rgba(249, 115, 22, 0.30)',
+                badgeClass: 'bg-orange-500/15 text-orange-300 border-orange-500/30'
+            },
+            {
+                id: 'concert',
+                min: 90,
+                max: 105,
+                rangeLabel: '90 – 105 dB',
+                emoji: '🎸',
+                title: 'Chainsaw & Live Concert',
+                zone: 'Dangerously Loud',
+                description: 'Club speaker stack, power workshop tools, motorcycle revving, or stadium roar.',
+                safety: 'High Risk: Hearing damage possible in 15–60 mins. Wear earplugs!',
+                color: '#f43f5e', // Rose 500
+                glow: 'rgba(244, 63, 94, 0.32)',
+                badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+            },
+            {
+                id: 'siren',
+                min: 105,
+                max: 140,
+                rangeLabel: '105+ dB',
+                emoji: '🚨',
+                title: 'Emergency Siren & Jet Takeoff',
+                zone: 'Hazardous!',
+                description: 'Passing ambulance siren nearby, jackhammer, thunderclap, or jet engine on runway.',
+                safety: 'Immediate Hazard: Safe exposure is under 2 minutes! Protect ears now.',
+                color: '#ef4444', // Red 500
+                glow: 'rgba(239, 68, 68, 0.38)',
+                badgeClass: 'bg-red-500/20 text-red-200 border-red-500/40'
+            }
+        ];
+
+        // =========================================================================
+        // APPLICATION STATE
+        // =========================================================================
+        const state = {
+            mode: 'mic',            // 'mic' | 'demo'
+            isRunning: false,
+            isHeld: false,
+            calibrationOffset: 0,   // +/- dB offset
+            currentDb: 32,
+            smoothedDb: 32,
+            simBaseDb: 54,
+            simAutoFluctuate: true,
+
+            // Session statistics
+            minDb: null,
+            maxDb: null,
+            sumDb: 0,
+            sampleCount: 0,
+
+            // Rolling history (~120 points at 4 samples/sec = 30 seconds)
+            history: [],
+            maxHistoryPoints: 120,
+            lastHistoryPush: 0,
+
+            // Web Audio API nodes
+            audioCtx: null,
+            analyser: null,
+            micStream: null,
+            timeDataArray: null,
+            freqDataArray: null,
+            rafId: null,
+            simPhase: 0
+        };
+
+        // =========================================================================
+        // DOM ELEMENTS
+        // =========================================================================
+        const els = {
+            ambientBg: document.getElementById('ambientBg'),
+            brandBadge: document.getElementById('brandBadge'),
+            brandIcon: document.getElementById('brandIcon'),
+            statusDot: document.getElementById('statusDot'),
+            statusLabel: document.getElementById('statusLabel'),
+
+            calibrateToggleBtn: document.getElementById('calibrateToggleBtn'),
+            calibrationDrawer: document.getElementById('calibrationDrawer'),
+            calibrationSlider: document.getElementById('calibrationSlider'),
+            calibrationValText: document.getElementById('calibrationValText'),
+            offsetBadge: document.getElementById('offsetBadge'),
+            resetCalibBtn: document.getElementById('resetCalibBtn'),
+
+            messageBanner: document.getElementById('messageBanner'),
+            messageBannerText: document.getElementById('messageBannerText'),
+            closeBannerBtn: document.getElementById('closeBannerBtn'),
+
+            modeMicBtn: document.getElementById('modeMicBtn'),
+            modeDemoBtn: document.getElementById('modeDemoBtn'),
+            demoControlsCard: document.getElementById('demoControlsCard'),
+            simDbSlider: document.getElementById('simDbSlider'),
+            simSliderValue: document.getElementById('simSliderValue'),
+            autoFluctuateToggle: document.getElementById('autoFluctuateToggle'),
+            simPresets: document.querySelectorAll('.sim-preset'),
+
+            gaugeActiveArc: document.getElementById('gaugeActiveArc'),
+            peakMarkerDot: document.getElementById('peakMarkerDot'),
+            intensityPill: document.getElementById('intensityPill'),
+            dbNumber: document.getElementById('dbNumber'),
+            holdBadge: document.getElementById('holdBadge'),
+
+            spectrumCanvas: document.getElementById('spectrumCanvas'),
+            historyCanvas: document.getElementById('historyCanvas'),
+
+            equivEmojiBox: document.getElementById('equivEmojiBox'),
+            equivRangeBadge: document.getElementById('equivRangeBadge'),
+            equivTitle: document.getElementById('equivTitle'),
+            equivDesc: document.getElementById('equivDesc'),
+            equivSafety: document.getElementById('equivSafety'),
+
+            statMin: document.getElementById('statMin'),
+            statAvg: document.getElementById('statAvg'),
+            statMax: document.getElementById('statMax'),
+            resetStatsBtn: document.getElementById('resetStatsBtn'),
+
+            holdBtn: document.getElementById('holdBtn'),
+            holdBtnText: document.getElementById('holdBtnText'),
+            primaryToggleBtn: document.getElementById('primaryToggleBtn'),
+            primaryBtnText: document.getElementById('primaryBtnText'),
+
+            openScaleBtn: document.getElementById('openScaleBtn'),
+            compareAllLink: document.getElementById('compareAllLink'),
+            scaleModal: document.getElementById('scaleModal'),
+            closeScaleBtn: document.getElementById('closeScaleBtn'),
+            scaleTierList: document.getElementById('scaleTierList')
+        };
+
+        // =========================================================================
+        // HELPER FUNCTIONS
+        // =========================================================================
+        function clamp(val, min, max) {
+            return Math.max(min, Math.min(max, val));
+        }
+
+        function getTierForDb(db) {
+            for (let i = 0; i < NOISE_TIERS.length; i++) {
+                if (db < NOISE_TIERS[i].max || i === NOISE_TIERS.length - 1) {
+                    return NOISE_TIERS[i];
+                }
+            }
+            return NOISE_TIERS[0];
+        }
+
+        function showBanner(msg) {
+            els.messageBannerText.textContent = msg;
+            els.messageBanner.classList.remove('hidden');
+        }
+
+        function hideBanner() {
+            els.messageBanner.classList.add('hidden');
+        }
+
+        // Render the Interactive Reference Scale Drawer items
+        function renderScaleDrawer(activeTierId) {
+            els.scaleTierList.innerHTML = NOISE_TIERS.map(tier => {
+                const isActive = tier.id === activeTierId && state.isRunning;
+                return `
+                    <div data-tier-row="${tier.id}"
+                         class="p-3.5 rounded-2xl border transition-all flex items-start gap-3 ${
+                             isActive
+                                 ? 'bg-white/12 border-white/30 ring-1 ring-white/20 shadow-lg'
+                                 : 'bg-white/[0.03] border-white/5 opacity-80 hover:opacity-100'
+                         }">
+                        <div class="w-11 h-11 rounded-xl flex items-center justify-center text-2xl shrink-0"
+                             style="background: ${tier.glow}; border: 1px solid ${tier.color}55;">
+                            ${tier.emoji}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2">
+                                <h4 class="text-sm font-bold text-white truncate">${tier.title}</h4>
+                                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md shrink-0"
+                                      style="background: ${tier.glow}; color: ${tier.color};">
+                                    ${tier.rangeLabel}
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-300 mt-0.5 leading-snug">${tier.description}</p>
+                            <p class="text-[11px] text-slate-400 mt-1 font-medium">${tier.safety}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // AUDIO ENGINE (WEB AUDIO API + DEMO SIMULATOR)
+        // =========================================================================
+        async function startMeasurement() {
+            hideBanner();
+            if (state.mode === 'mic') {
+                try {
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        throw new Error('Web Audio microphone capture is not supported in this browser.');
+                    }
+
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                        audio: {
+                            echoCancellation: false,
+                            noiseSuppression: false,
+                            autoGainControl: false
+                        }
+                    });
+
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    state.audioCtx = new AudioContextClass();
+                    if (state.audioCtx.state === 'suspended') {
+                        await state.audioCtx.resume();
+                    }
+
+                    const source = state.audioCtx.createMediaStreamSource(stream);
+                    state.analyser = state.audioCtx.createAnalyser();
+                    state.analyser.fftSize = 1024;
+                    state.analyser.smoothingTimeConstant = 0.8;
+
+                    source.connect(state.analyser);
+
+                    state.micStream = stream;
+                    state.timeDataArray = new Float32Array(state.analyser.fftSize);
+                    state.freqDataArray = new Uint8Array(state.analyser.frequencyBinCount);
+
+                    setRunningState(true);
+                } catch (err) {
+                    console.warn('Microphone access unavailable, switching to Demo Mode:', err);
+                    switchMode('demo', false);
+                    showBanner('Microphone access was blocked or unavailable. Switched to Demo Simulator so you can test live decibel equivalents!');
+                    setRunningState(true);
+                }
+            } else {
+                // Demo / Simulate mode
+                state.freqDataArray = new Uint8Array(64);
+                setRunningState(true);
+            }
+        }
+
+        function stopMeasurement() {
+            if (state.rafId) {
+                cancelAnimationFrame(state.rafId);
+                state.rafId = null;
+            }
+            if (state.micStream) {
+                state.micStream.getTracks().forEach(track => track.stop());
+                state.micStream = null;
+            }
+            if (state.audioCtx) {
+                state.audioCtx.close().catch(() => {});
+                state.audioCtx = null;
+            }
+            state.isHeld = false;
+            updateHoldUI();
+            setRunningState(false);
+        }
+
+        function setRunningState(running) {
+            state.isRunning = running;
+            els.holdBtn.disabled = !running;
+
+            if (running) {
+                els.statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                els.statusLabel.textContent = state.mode === 'mic' ? 'Live • Listening via Mic' : 'Demo • Simulating Audio';
+
+                els.primaryToggleBtn.className = 'relative flex-1 py-3.5 px-6 rounded-2xl bg-rose-500 hover:bg-rose-400 active:scale-[0.98] text-white font-bold text-sm shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2.5 transition-all';
+                els.primaryBtnText.textContent = 'Stop Meter';
+                els.primaryToggleBtn.querySelector('svg, i')?.remove();
+                const iconSpan = document.createElement('i');
+                iconSpan.setAttribute('data-lucide', 'square');
+                iconSpan.className = 'w-4 h-4 fill-current';
+                els.primaryToggleBtn.prepend(iconSpan);
+                lucide.createIcons();
+
+                if (!state.rafId) {
+                    state.rafId = requestAnimationFrame(updateLoop);
+                }
+            } else {
+                els.statusDot.className = 'w-2 h-2 rounded-full bg-slate-500';
+                els.statusLabel.textContent = 'Standby • Paused';
+
+                els.primaryToggleBtn.className = 'relative flex-1 py-3.5 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2.5 transition-all';
+                els.primaryBtnText.textContent = state.mode === 'mic' ? 'Start Measuring' : 'Start Simulation';
+                els.primaryToggleBtn.querySelector('svg, i')?.remove();
+                const iconSpan = document.createElement('i');
+                iconSpan.setAttribute('data-lucide', state.mode === 'mic' ? 'mic' : 'play');
+                iconSpan.className = 'w-5 h-5';
+                els.primaryToggleBtn.prepend(iconSpan);
+                lucide.createIcons();
+
+                drawIdleCanvases();
+            }
+        }
+
+        function switchMode(newMode, autoStart = false) {
+            if (state.mode === newMode && !autoStart) return;
+            const wasRunning = state.isRunning;
+            if (wasRunning) {
+                stopMeasurement();
+            }
+
+            state.mode = newMode;
+
+            if (newMode === 'mic') {
+                els.modeMicBtn.className = 'py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-white/10 text-white shadow';
+                els.modeDemoBtn.className = 'py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all text-slate-400 hover:text-white';
+                els.demoControlsCard.classList.add('hidden');
+                els.primaryBtnText.textContent = 'Start Measuring';
+            } else {
+                els.modeDemoBtn.className = 'py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-indigo-500/25 text-indigo-200 border border-indigo-400/30 shadow';
+                els.modeMicBtn.className = 'py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all text-slate-400 hover:text-white';
+                els.demoControlsCard.classList.remove('hidden');
+                els.primaryBtnText.textContent = 'Start Simulation';
+            }
+
+            setRunningState(false);
+
+            if (wasRunning || autoStart) {
+                startMeasurement();
+            }
+        }
+
+        // =========================================================================
+        // REAL-TIME PROCESSING & VISUALIZATION LOOP
+        // =========================================================================
+        function computeLiveDb() {
+            if (state.mode === 'mic' && state.analyser && state.timeDataArray) {
+                state.analyser.getFloatTimeDomainData(state.timeDataArray);
+                state.analyser.getByteFrequencyData(state.freqDataArray);
+
+                // Calculate Root Mean Square (RMS)
+                let sumSquares = 0;
+                for (let i = 0; i < state.timeDataArray.length; i++) {
+                    const sample = state.timeDataArray[i];
+                    sumSquares += sample * sample;
+                }
+                const rms = Math.sqrt(sumSquares / state.timeDataArray.length);
+
+                // Convert digital dBFS (-100..0) into realistic estimated SPL (20..120 dB)
+                // Standard mobile mic reference ~96-100 dB SPL at full scale
+                const dbFS = 20 * Math.log10(Math.max(rms, 0.00001));
+                const rawSpl = dbFS + 100 + state.calibrationOffset;
+                return clamp(rawSpl, 20, 120);
+            } else {
+                // Demo Simulator Mode
+                state.simPhase += 0.06;
+                let fluctuation = 0;
+                if (state.simAutoFluctuate) {
+                    const slowWave = Math.sin(state.simPhase * 0.7) * 2.4;
+                    const midWave = Math.cos(state.simPhase * 2.1) * 1.3;
+                    const jitter = (Math.random() - 0.5) * 2.2;
+                    // Occasional realistic transient spike (e.g. door closing, laugh, horn)
+                    const spike = Math.sin(state.simPhase * 0.23) > 0.96 ? 5.5 : 0;
+                    fluctuation = slowWave + midWave + jitter + spike;
+                }
+
+                const simulatedDb = clamp(state.simBaseDb + fluctuation + state.calibrationOffset, 20, 120);
+
+                // Synthesize matching frequency spectrum bars for Demo Mode
+                if (state.freqDataArray) {
+                    const normIntensity = (simulatedDb - 20) / 100;
+                    for (let i = 0; i < state.freqDataArray.length; i++) {
+                        const freqWeight = Math.sin((i / state.freqDataArray.length) * Math.PI * 0.9 + 0.2);
+                        const wave = Math.sin(state.simPhase * 3 + i * 0.45) * 0.18 + 0.82;
+                        const val = clamp((normIntensity * 235 * freqWeight * wave) + (Math.random() * 18), 6, 255);
+                        state.freqDataArray[i] = val;
+                    }
+                }
+                return simulatedDb;
+            }
+        }
+
+        function updateLoop(timestamp) {
+            if (!state.isRunning) return;
+
+            const measuredDb = computeLiveDb();
+
+            if (!state.isHeld) {
+                // Smooth attack/release ballistics so numbers are readable yet responsive
+                const smoothing = measuredDb > state.smoothedDb ? 0.28 : 0.12;
+                state.smoothedDb = state.smoothedDb + (measuredDb - state.smoothedDb) * smoothing;
+                state.currentDb = Math.round(state.smoothedDb);
+
+                // Update Session Statistics
+                if (state.minDb === null || state.currentDb < state.minDb) state.minDb = state.currentDb;
+                if (state.maxDb === null || state.currentDb > state.maxDb) state.maxDb = state.currentDb;
+                state.sumDb += state.smoothedDb;
+                state.sampleCount++;
+
+                // Push to 30-second rolling chart ~4 times per second (every 250ms)
+                if (timestamp - state.lastHistoryPush > 250) {
+                    state.history.push(Number(state.smoothedDb.toFixed(1)));
+                    if (state.history.length > state.maxHistoryPoints) {
+                        state.history.shift();
+                    }
+                    state.lastHistoryPush = timestamp;
+                }
+
+                renderMeterReadout(state.smoothedDb);
+            }
+
+            drawSpectrumCanvas();
+            drawHistoryCanvas();
+
+            state.rafId = requestAnimationFrame(updateLoop);
+        }
+
+        // =========================================================================
+        // UI & GAUGE RENDERING
+        // =========================================================================
+        function renderMeterReadout(dbValue) {
+            const rounded = Math.round(dbValue);
+            const tier = getTierForDb(dbValue);
+
+            // Update CSS Dynamic Theme Variables
+            document.documentElement.style.setProperty('--accent-color', tier.color);
+            document.documentElement.style.setProperty('--accent-glow', tier.glow);
+
+            // Digital Number
+            els.dbNumber.textContent = rounded;
+
+            // Radial Gauge Arc Calculation (20 dB -> 120 dB mapped across 460.8px arc length)
+            const totalArcLength = 460.8;
+            const norm = clamp((dbValue - 20) / 100, 0, 1);
+            const dashOffset = totalArcLength * (1 - norm);
+            els.gaugeActiveArc.style.strokeDashoffset = dashOffset.toFixed(1);
+            els.gaugeActiveArc.style.stroke = tier.color;
+
+            // Peak Marker Position along SVG Arc (center 130, 110; radius 110; angle 150° to 390°)
+            if (state.maxDb !== null) {
+                const peakNorm = clamp((state.maxDb - 20) / 100, 0, 1);
+                const angleDeg = 150 + peakNorm * 240;
+                const angleRad = (angleDeg * Math.PI) / 180;
+                const px = 130 + 110 * Math.cos(angleRad);
+                const py = 110 + 110 * Math.sin(angleRad);
+                els.peakMarkerDot.setAttribute('cx', px.toFixed(1));
+                els.peakMarkerDot.setAttribute('cy', py.toFixed(1));
+            }
+
+            // Intensity Pill
+            els.intensityPill.textContent = tier.zone;
+            els.intensityPill.className = `px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border mb-1 transition-colors duration-300 ${tier.badgeClass}`;
+
+            // Brand Header Accent
+            els.brandBadge.style.borderColor = `${tier.color}55`;
+            els.brandBadge.style.backgroundColor = tier.glow;
+            els.brandIcon.style.color = tier.color;
+
+            // Relatable "Sounds Like..." Card
+            els.equivEmojiBox.textContent = tier.emoji;
+            els.equivEmojiBox.style.backgroundColor = tier.glow;
+            els.equivEmojiBox.style.borderColor = `${tier.color}55`;
+            els.equivRangeBadge.textContent = tier.rangeLabel;
+            els.equivTitle.textContent = tier.title;
+            els.equivDesc.textContent = tier.description;
+            els.equivSafety.textContent = tier.safety;
+
+            // Stats Readout
+            els.statMin.textContent = state.minDb !== null ? state.minDb : '--';
+            els.statMax.textContent = state.maxDb !== null ? state.maxDb : '--';
+            els.statAvg.textContent = state.sampleCount > 0
+                ? Math.round(state.sumDb / state.sampleCount)
+                : '--';
+
+            // Highlight Active Row if Scale Modal is Open
+            if (!els.scaleModal.classList.contains('hidden')) {
+                updateActiveScaleHighlight(tier.id);
+            }
+        }
+
+        function updateActiveScaleHighlight(activeId) {
+            const rows = els.scaleTierList.querySelectorAll('[data-tier-row]');
+            rows.forEach(row => {
+                const isMatch = row.getAttribute('data-tier-row') === activeId;
+                if (isMatch) {
+                    row.className = 'p-3.5 rounded-2xl border transition-all flex items-start gap-3 bg-white/15 border-white/35 ring-1 ring-white/25 shadow-lg';
+                } else {
+                    row.className = 'p-3.5 rounded-2xl border transition-all flex items-start gap-3 bg-white/[0.03] border-white/5 opacity-75 hover:opacity-100';
+                }
+            });
+        }
+
+        // =========================================================================
+        // CANVAS VISUALIZERS (SPECTRUM + ROLLING HISTORY)
+        // =========================================================================
+        function resizeCanvases() {
+            const dpr = window.devicePixelRatio || 1;
+            [els.spectrumCanvas, els.historyCanvas].forEach(canvas => {
+                const rect = canvas.getBoundingClientRect();
+                if (rect.width > 0 && rect.height > 0) {
+                    canvas.width = rect.width * dpr;
+                    canvas.height = rect.height * dpr;
+                }
+            });
+            if (!state.isRunning) {
+                drawIdleCanvases();
+            } else {
+                drawSpectrumCanvas();
+                drawHistoryCanvas();
+            }
+        }
+
+        function drawSpectrumCanvas() {
+            const canvas = els.spectrumCanvas;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            if (!state.freqDataArray) return;
+
+            const barCount = 32;
+            const gap = Math.max(2, w * 0.008);
+            const barWidth = (w - gap * (barCount - 1)) / barCount;
+            const tier = getTierForDb(state.smoothedDb);
+
+            const step = Math.max(1, Math.floor(state.freqDataArray.length / barCount));
+
+            for (let i = 0; i < barCount; i++) {
+                const raw = state.freqDataArray[i * step] || 0;
+                const norm = state.isHeld ? 0.25 : raw / 255;
+                const barHeight = Math.max(4, norm * (h - 4));
+                const x = i * (barWidth + gap);
+                const y = h - barHeight;
+
+                ctx.fillStyle = tier.color;
+                ctx.globalAlpha = 0.35 + norm * 0.65;
+
+                // Rounded top bar
+                ctx.beginPath();
+                const radius = Math.min(barWidth / 2, 4);
+                ctx.roundRect(x, y, barWidth, barHeight, radius);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        function drawHistoryCanvas() {
+            const canvas = els.historyCanvas;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            // Subtle reference horizontal lines (40, 70, 100 dB)
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+            ctx.lineWidth = 1;
+            [40, 70, 100].forEach(refDb => {
+                const y = h - ((refDb - 20) / 100) * h;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+                ctx.stroke();
+            });
+
+            if (state.history.length < 2) return;
+
+            const tier = getTierForDb(state.smoothedDb);
+            const points = state.history.map((db, idx) => {
+                const x = (idx / (state.maxHistoryPoints - 1)) * w;
+                const norm = clamp((db - 20) / 100, 0, 1);
+                const y = h - norm * (h - 8) - 4;
+                return { x, y };
+            });
+
+            // Smooth Gradient Area Fill
+            const grad = ctx.createLinearGradient(0, 0, 0, h);
+            grad.addColorStop(0, `${tier.color}66`);
+            grad.addColorStop(1, `${tier.color}00`);
+
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, h);
+            points.forEach(p => ctx.lineTo(p.x, p.y));
+            ctx.lineTo(points[points.length - 1].x, h);
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Crisp Top Line
+            ctx.beginPath();
+            points.forEach((p, idx) => {
+                if (idx === 0) ctx.moveTo(p.x, p.y);
+                else ctx.lineTo(p.x, p.y);
+            });
+            ctx.strokeStyle = tier.color;
+            ctx.lineWidth = 2.5;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.stroke();
+        }
+
+        function drawIdleCanvases() {
+            const sCtx = els.spectrumCanvas.getContext('2d');
+            const sw = els.spectrumCanvas.width;
+            const sh = els.spectrumCanvas.height;
+            sCtx.clearRect(0, 0, sw, sh);
+
+            const barCount = 32;
+            const gap = Math.max(2, sw * 0.008);
+            const barWidth = (sw - gap * (barCount - 1)) / barCount;
+            sCtx.fillStyle = 'rgba(148, 163, 184, 0.2)';
+            for (let i = 0; i < barCount; i++) {
+                const bh = 6 + Math.sin(i * 0.4) * 3;
+                sCtx.beginPath();
+                sCtx.roundRect(i * (barWidth + gap), sh - bh, barWidth, bh, 3);
+                sCtx.fill();
+            }
+
+            drawHistoryCanvas();
+        }
+
+        // =========================================================================
+        // USER INTERACTION & CONTROLS
+        // =========================================================================
+        function updateHoldUI() {
+            if (state.isHeld) {
+                els.holdBadge.classList.remove('hidden');
+                els.holdBtn.className = 'px-4 py-3.5 rounded-2xl bg-sky-500/20 border border-sky-400/40 text-sky-300 font-semibold text-xs flex items-center justify-center gap-2 transition';
+                els.holdBtnText.textContent = 'Resume';
+            } else {
+                els.holdBadge.classList.add('hidden');
+                els.holdBtn.className = 'px-4 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none active:scale-95 border border-white/10 text-slate-200 font-semibold text-xs flex items-center justify-center gap-2 transition';
+                els.holdBtnText.textContent = 'Hold';
+            }
+        }
+
+        function resetSessionStats() {
+            state.minDb = null;
+            state.maxDb = null;
+            state.sumDb = 0;
+            state.sampleCount = 0;
+            state.history = [];
+            els.statMin.textContent = '--';
+            els.statAvg.textContent = '--';
+            els.statMax.textContent = '--';
+            els.peakMarkerDot.setAttribute('cx', '34.7');
+            els.peakMarkerDot.setAttribute('cy', '165');
+            drawHistoryCanvas();
+        }
+
+        // Bind Events
+        els.primaryToggleBtn.addEventListener('click', () => {
+            if (state.isRunning) {
+                stopMeasurement();
+            } else {
+                startMeasurement();
+            }
+        });
+
+        els.holdBtn.addEventListener('click', () => {
+            if (!state.isRunning) return;
+            state.isHeld = !state.isHeld;
+            updateHoldUI();
+        });
+
+        els.modeMicBtn.addEventListener('click', () => switchMode('mic'));
+        els.modeDemoBtn.addEventListener('click', () => switchMode('demo', true));
+
+        // Demo Controls
+        els.simDbSlider.addEventListener('input', (e) => {
+            state.simBaseDb = Number(e.target.value);
+            els.simSliderValue.textContent = `${state.simBaseDb} dB`;
+            highlightMatchingPreset(state.simBaseDb);
+            if (!state.isRunning) {
+                renderMeterReadout(clamp(state.simBaseDb + state.calibrationOffset, 20, 120));
+            }
+        });
+
+        els.autoFluctuateToggle.addEventListener('change', (e) => {
+            state.simAutoFluctuate = e.target.checked;
+        });
+
+        function highlightMatchingPreset(targetDb) {
+            els.simPresets.forEach(btn => {
+                const presetVal = Number(btn.getAttribute('data-sim-db'));
+                if (presetVal === targetDb) {
+                    btn.className = 'sim-preset shrink-0 px-3 py-1.5 rounded-xl bg-white/15 border border-white/30 text-xs font-semibold text-white transition';
+                } else {
+                    btn.className = 'sim-preset shrink-0 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition';
+                }
+            });
+        }
+
+        els.simPresets.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const val = Number(btn.getAttribute('data-sim-db'));
+                state.simBaseDb = val;
+                els.simDbSlider.value = val;
+                els.simSliderValue.textContent = `${val} dB`;
+                highlightMatchingPreset(val);
+                if (!state.isRunning) {
+                    startMeasurement();
+                }
+            });
+        });
+
+        // Calibration Controls
+        els.calibrateToggleBtn.addEventListener('click', () => {
+            els.calibrationDrawer.classList.toggle('hidden');
+        });
+
+        function updateCalibrationOffset(val) {
+            state.calibrationOffset = Number(val);
+            const sign = state.calibrationOffset > 0 ? '+' : '';
+            els.calibrationValText.textContent = `${sign}${state.calibrationOffset} dB`;
+            els.offsetBadge.textContent = `${sign}${state.calibrationOffset}dB`;
+            els.calibrationSlider.value = state.calibrationOffset;
+        }
+
+        els.calibrationSlider.addEventListener('input', (e) => {
+            updateCalibrationOffset(e.target.value);
+        });
+
+        els.resetCalibBtn.addEventListener('click', () => {
+            updateCalibrationOffset(0);
+        });
+
+        // Reset Session Stats
+        els.resetStatsBtn.addEventListener('click', resetSessionStats);
+
+        // Banner Close
+        els.closeBannerBtn.addEventListener('click', hideBanner);
+
+        // Scale Drawer Open/Close
+        function openScaleDrawer() {
+            const activeTier = getTierForDb(state.smoothedDb);
+            renderScaleDrawer(activeTier.id);
+            els.scaleModal.classList.remove('hidden');
+        }
+
+        function closeScaleDrawer() {
+            els.scaleModal.classList.add('hidden');
+        }
+
+        els.openScaleBtn.addEventListener('click', openScaleDrawer);
+        els.compareAllLink.addEventListener('click', openScaleDrawer);
+        els.closeScaleBtn.addEventListener('click', closeScaleDrawer);
+        els.scaleModal.addEventListener('click', (e) => {
+            if (e.target === els.scaleModal) closeScaleDrawer();
+        });
+
+        // =========================================================================
+        // INITIALIZATION ON LOAD
+        // =========================================================================
+        window.onload = function () {
+            lucide.createIcons();
+            renderScaleDrawer('whisper');
+            resizeCanvases();
+            window.addEventListener('resize', resizeCanvases);
+        };
+    </script>
+</body>
+</html>
