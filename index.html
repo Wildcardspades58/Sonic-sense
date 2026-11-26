@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SonicSense v4.1 — Mobile Noise Meter & Acoustic Atlas</title>
+    <title>SonicSense v4.2 — Mobile Noise Meter & Acoustic Atlas</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -15,6 +15,84 @@
     <!-- Leaflet CSS & JS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+    <!-- MODAL 8: ACOUSTIC FIELD GUIDE & IN-APP GLOSSARY (v4.2) -->
+    <div id="guideModal" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+        <div class="modal-sheet bg-slate-900 border-t sm:border border-white/15 rounded-t-[2rem] sm:rounded-[2rem] sm:mb-4 max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="h-16 px-5 border-b border-white/10 flex items-center justify-between shrink-0">
+                <div>
+                    <h2 id="guideModalTitle" class="text-base font-bold text-white flex items-center gap-2">
+                        <i data-lucide="book-open" class="w-4 h-4 text-sky-400"></i>
+                        <span>SonicSense Field Guide &amp; Glossary</span>
+                    </h2>
+                    <p class="text-xs text-slate-400">Plain-English guide to decibels, metrics &amp; modes</p>
+                </div>
+                <button id="closeGuideBtn" type="button" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="p-4 space-y-3 overflow-y-auto overflow-x-hidden text-xs">
+                <!-- 1. Basic vs Full Mode -->
+                <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
+                    <h3 class="font-extrabold text-emerald-300 flex items-center gap-1.5">
+                        <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+                        <span>1. Basic vs. Full Mode</span>
+                    </h3>
+                    <p class="text-[11px] text-slate-300 leading-relaxed">
+                        <strong>Basic Mode</strong> gives you a distraction-free pocket meter with instant <em>"Quiet Enough For..."</em> suitability badges (Sleep, Focus, Calls, Chat). Tap <strong>Full</strong> in the top header to unlock GPS spot logging, Walk transect mapping, the Family TV Lab, and Acoustic IQ metrics.
+                    </p>
+                </div>
+
+                <!-- 2. dBA vs dBC & Low-Frequency Hum -->
+                <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
+                    <h3 class="font-extrabold text-indigo-300 flex items-center gap-1.5">
+                        <i data-lucide="waves" class="w-3.5 h-3.5"></i>
+                        <span>2. dBA vs. dBC &amp; The Hum Gap (ΔC−A)</span>
+                    </h3>
+                    <p class="text-[11px] text-slate-300 leading-relaxed">
+                        <strong>dBA (A-Weighted)</strong> mirrors human ear sensitivity by rolling off deep bass—used for hearing safety and speech. <strong>dBC (C-Weighted)</strong> keeps low bass frequencies flat. When <strong>ΔC−A exceeds +10 to +15 dB</strong>, heavy low-frequency rumble (HVAC chillers, idling trucks, data-center fans) is present even if dBA looks moderate.
+                    </p>
+                </div>
+
+                <!-- 3. Acoustic IQ Metrics Explained -->
+                <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
+                    <h3 class="font-extrabold text-sky-300 flex items-center gap-1.5">
+                        <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+                        <span>3. Acoustic IQ &amp; Exposure Metrics</span>
+                    </h3>
+                    <ul class="space-y-1.5 text-[11px] text-slate-300 leading-snug">
+                        <li><strong class="text-white">Leq (Equivalent Continuous Level):</strong> Energy-averaged decibel level over your capture window—the gold standard for comparing noisy spots fairly.</li>
+                        <li><strong class="text-white">L90 Background Floor:</strong> The decibel level exceeded 90% of the time—isolates the true steady room hum from brief footsteps or speech.</li>
+                        <li><strong class="text-white">ΔL Impulse Gap (Peak − L90):</strong> Measures spikiness. Under 8 dB is a steady drone; over 15 dB indicates jarring, intermittent bangs or shouts.</li>
+                        <li><strong class="text-white">NIOSH Dose (85 dBA / 8h):</strong> Every +3 dB doubles sound energy and cuts safe unprotected exposure time in half (e.g., 88 dBA = 4 hrs; 91 dBA = 2 hrs).</li>
+                    </ul>
+                </div>
+
+                <!-- 4. Calibration & External Mic Best Practices -->
+                <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
+                    <h3 class="font-extrabold text-amber-300 flex items-center gap-1.5">
+                        <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+                        <span>4. Calibration &amp; External Mic Tips</span>
+                    </h3>
+                    <p class="text-[11px] text-slate-300 leading-relaxed">
+                        Phone mics vary by ±3–5 dB. Open <strong>Tune</strong> in a silent bedroom and tap <strong>5s Auto-Cal</strong> to align the floor to 32 dBA. Using a <strong>DJI Mic 2 (USB-C)</strong>? Turn off <em>Intelligent Noise Cancelling</em> and <em>100 Hz Low-Cut</em> on the receiver so readings stay uncolored.
+                    </p>
+                </div>
+
+                <!-- 5. Privacy & Local-First Storage -->
+                <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-1">
+                    <h3 class="font-extrabold text-emerald-300 flex items-center gap-1.5">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        <span>5. Privacy-First Architecture</span>
+                    </h3>
+                    <p class="text-[11px] text-slate-300 leading-relaxed">
+                        All audio processing happens locally in your browser. Optional <strong>3s Audio Receipts</strong> stay strictly inside local IndexedDB on your device and are never uploaded to Google Sheets. Use the <strong>~100m Privacy Grid</strong> toggle to fuzz coordinates when sharing community spots.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script>
         tailwind.config = {
@@ -214,7 +292,7 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
                         <h1 class="text-sm font-extrabold tracking-tight text-white truncate">SonicSense</h1>
-                        <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">v4.1</span>
+                        <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">v4.2</span>
                     </div>
                     <div class="flex items-center gap-1.5 mt-0.5 h-4">
                         <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0 transition-colors"></span>
@@ -241,6 +319,10 @@
 
                 <button id="openScaleBtn" type="button" title="Noise Reference Scale" aria-label="Noise Reference Scale" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 flex items-center justify-center transition-colors">
                     <i data-lucide="layers" class="w-4 h-4"></i>
+                </button>
+
+                <button id="openGuideBtn" type="button" title="Acoustic Field Guide & How-To" aria-label="Acoustic Field Guide & How-To" class="w-9 h-9 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 flex items-center justify-center transition-colors">
+                    <i data-lucide="help-circle" class="w-4 h-4"></i>
                 </button>
             </div>
         </header>
@@ -275,6 +357,12 @@
                     <span id="gpsLiveAccuracyText">GPS --</span>
                 </span>
             </section>
+
+            <!-- CONTEXTUAL DECISION MODE MICRO-GUIDE (Explains active mode concisely in Full Mode) -->
+            <div id="quickModeGuideBanner" class="hidden px-3 py-2 rounded-2xl bg-white/[0.04] border border-white/10 text-[11px] text-slate-300 flex items-start gap-2">
+                <i data-lucide="compass" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                <p id="quickModeGuideText" class="leading-snug"><strong>Standard Meter:</strong> Balanced everyday SPL monitoring with NIOSH 85 dBA hearing-dose tracking.</p>
+            </div>
 
             <!-- DATA CENTER / LOW-HUM SCREENING DISCLAIMER BANNER (Shown in datacenter mode) -->
             <div id="dcDisclaimerBanner" class="hidden px-3 py-2 rounded-2xl bg-indigo-500/12 border border-indigo-400/30 text-[11px] text-indigo-200 flex items-start gap-2">
@@ -397,25 +485,25 @@
                     </div>
                 </div>
 
-                <!-- Min / 30s Avg / Peak Summary Strip (Always visible in both Basic & Full) -->
+                <!-- Min / 30s Avg / Peak Summary Strip with Micro-Captions -->
                 <div class="grid grid-cols-3 gap-2 py-1.5 my-1 border-y border-white/5 text-center items-center shrink-0">
                     <div>
-                        <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block leading-none mb-1">Min</span>
-                        <div class="font-mono tabular-nums-strict text-xs font-bold leading-none">
+                        <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block leading-none">Min <span class="font-normal text-slate-500">(Floor)</span></span>
+                        <div class="font-mono tabular-nums-strict text-xs font-bold leading-none mt-1">
                             <span id="statMin" class="text-emerald-400 inline-block w-[4.2ch] text-right">--</span>
                             <span class="text-[10px] text-slate-500 ml-0.5">dB</span>
                         </div>
                     </div>
                     <div class="border-x border-white/5">
-                        <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block leading-none mb-1">30s Avg</span>
-                        <div class="font-mono tabular-nums-strict text-xs font-bold leading-none">
+                        <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block leading-none">30s Avg <span class="font-normal text-slate-500">(Steady)</span></span>
+                        <div class="font-mono tabular-nums-strict text-xs font-bold leading-none mt-1">
                             <span id="statAvg30" class="text-sky-400 inline-block w-[4.5ch] text-right">--</span>
                             <span class="text-[10px] text-slate-500 ml-0.5">dB</span>
                         </div>
                     </div>
                     <div>
-                        <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block leading-none mb-1">Peak</span>
-                        <div class="font-mono tabular-nums-strict text-xs font-bold leading-none">
+                        <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block leading-none">Peak <span class="font-normal text-slate-500">(Spike)</span></span>
+                        <div class="font-mono tabular-nums-strict text-xs font-bold leading-none mt-1">
                             <span id="statPeak" class="text-rose-400 inline-block w-[4.2ch] text-right">--</span>
                             <span class="text-[10px] text-slate-500 ml-0.5">dB</span>
                         </div>
@@ -577,33 +665,31 @@
                     </div>
                 </div>
 
-                <!-- Tab 3: Acoustic IQ Statistical Grid (Full Mode) -->
+                <!-- Tab 3: Acoustic IQ Statistical Grid with Plain-English Subtitles (Full Mode) -->
                 <div id="acousticIqPane" class="hidden grid grid-cols-2 gap-2">
                     <div class="p-2.5 rounded-xl bg-slate-950/80 border border-white/10">
-                        <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block">L90 Background Floor</span>
-                        <div class="flex items-baseline justify-between mt-1">
-                            <span id="iqL90Val" class="font-mono tabular-nums-strict text-sm font-extrabold text-emerald-400">-- dBA</span>
-                            <span class="text-[9px] text-slate-500">90% exceeded</span>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400">L90 Room Floor</span>
+                            <span id="iqL90Val" class="font-mono tabular-nums-strict text-xs font-extrabold text-emerald-400">-- dBA</span>
                         </div>
+                        <p class="text-[10px] text-slate-400 leading-tight mt-1">Steady baseline exceeded 90% of the time (HVAC/hum).</p>
                     </div>
                     <div class="p-2.5 rounded-xl bg-slate-950/80 border border-white/10">
-                        <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block">ΔL Impulse Gap</span>
-                        <div class="flex items-baseline justify-between mt-1">
-                            <span id="iqDeltaLVal" class="font-mono tabular-nums-strict text-sm font-extrabold text-amber-400">-- dB</span>
-                            <span id="iqDeltaLDesc" class="text-[9px] text-slate-500">Lmax − L90</span>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400">ΔL Spike Gap</span>
+                            <span id="iqDeltaLVal" class="font-mono tabular-nums-strict text-xs font-extrabold text-amber-400">-- dB</span>
                         </div>
+                        <p class="text-[10px] text-slate-400 leading-tight mt-1">Peak minus L90; &gt;15 dB means jarring sudden bursts.</p>
                     </div>
                     <div class="p-2.5 rounded-xl bg-slate-950/80 border border-white/10">
-                        <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block">Speech Privacy / Mask</span>
-                        <div class="flex items-baseline justify-between mt-1">
-                            <span id="iqMaskVal" class="text-xs font-extrabold text-sky-300 truncate">Low Masking</span>
-                        </div>
+                        <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block">Speech Privacy</span>
+                        <span id="iqMaskVal" class="text-[11px] font-extrabold text-sky-300 block mt-0.5 truncate">Low Masking</span>
+                        <p class="text-[10px] text-slate-400 leading-tight mt-0.5">Whether room noise hides nearby voices.</p>
                     </div>
                     <div class="p-2.5 rounded-xl bg-slate-950/80 border border-white/10">
-                        <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block">Tonal Peak Detector</span>
-                        <div class="flex items-baseline justify-between mt-1">
-                            <span id="iqTonalVal" class="font-mono tabular-nums-strict text-xs font-extrabold text-indigo-300 truncate">Broadband</span>
-                        </div>
+                        <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block">Tonal Hum / Whine</span>
+                        <span id="iqTonalVal" class="font-mono tabular-nums-strict text-[11px] font-extrabold text-indigo-300 block mt-0.5 truncate">Broadband</span>
+                        <p class="text-[10px] text-slate-400 leading-tight mt-0.5">Flags narrow motor, fan, or coil frequencies.</p>
                     </div>
                 </div>
             </section>
@@ -907,6 +993,9 @@
             </div>
 
             <div class="p-4 space-y-3.5 overflow-y-auto overflow-x-hidden">
+                <div class="p-2.5 rounded-2xl bg-indigo-500/10 border border-indigo-400/25 text-[11px] text-indigo-200 leading-snug">
+                    <strong>Hands-Free Field Mapping:</strong> Choose <em>Walk / Patrol</em> to auto-log GPS points by distance or time as you stroll (drawing connected route lines in Atlas), or <em>Stationary Survey</em> for unattended interval logging.
+                </div>
                 <!-- Mode Switch: Walk Transect vs Stationary Auto-Survey -->
                 <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-950 border border-white/10 text-xs font-bold">
                     <button id="samplerTabWalkBtn" type="button" class="h-9 rounded-xl bg-indigo-500/25 text-indigo-200 transition-colors">🚶 Walk / Patrol</button>
@@ -1178,10 +1267,15 @@
             </div>
 
             <div class="p-4 space-y-3 overflow-y-auto overflow-x-hidden">
-                <!-- Clear Non-Medical Framing Banner -->
-                <div class="p-2.5 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-200 flex items-start gap-2">
-                    <i data-lucide="smile" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
-                    <p class="leading-snug"><strong>Playful Acoustics Check (Not Medical):</strong> Passively analyzes your live 30s room buffer—no manual timers needed. Consult a licensed audiologist for clinical hearing tests.</p>
+                <!-- Clear Non-Medical Framing & How-To Banner -->
+                <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-200 space-y-1.5">
+                    <div class="flex items-start gap-2">
+                        <i data-lucide="smile" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                        <p class="leading-snug"><strong>How It Works (Playful Room Check — Not Medical):</strong> Set your phone on the coffee table while watching TV. SonicSense passively separates steady TV volume (<strong>L90</strong>) from sudden raised-voice spikes (<strong>+10 dB</strong>) and checks if heavy bass is muddying speech consonants.</p>
+                    </div>
+                    <p class="text-[10px] text-amber-300/90 pl-6 leading-snug">
+                        <strong>Quick Tip:</strong> If <em>Dialogue Clarity</em> reads <strong>Muffled</strong>, turn on TV <em>Dialogue Boost / Captions</em> before blaming anyone's ears! Consult an audiologist for clinical tests.
+                    </p>
                 </div>
 
                 <!-- Listener Age Group Selector (Adjusts TV Comfort Ceiling & Sweep Benchmark) -->
@@ -2656,10 +2750,15 @@ function doGet(e) {
             simActiveTag: $('simActiveTag'),
             simChips: document.querySelectorAll('.sim-chip'),
 
-            // Scale Modal
+            // Scale & Field Guide Modals
             scaleModal: $('scaleModal'),
             closeScaleBtn: $('closeScaleBtn'),
-            scaleListContainer: $('scaleListContainer')
+            scaleListContainer: $('scaleListContainer'),
+            openGuideBtn: $('openGuideBtn'),
+            guideModal: $('guideModal'),
+            closeGuideBtn: $('closeGuideBtn'),
+            quickModeGuideBanner: $('quickModeGuideBanner'),
+            quickModeGuideText: $('quickModeGuideText')
         };
 
         let toastTimer = null;
@@ -2734,6 +2833,7 @@ function doGet(e) {
 
             els.basicBottomBar.classList.toggle('hidden', isFull);
             els.fullBottomDock.classList.toggle('hidden', !isFull);
+            els.quickModeGuideBanner.classList.toggle('hidden', !isFull);
             els.dcDisclaimerBanner.classList.toggle('hidden', !(isFull && State.quickMode === 'datacenter'));
 
             if (!isFull) {
@@ -2754,6 +2854,17 @@ function doGet(e) {
                     ? 'qmode-pill h-7 px-2.5 rounded-lg text-[10px] font-bold bg-white/15 text-white shrink-0 transition-colors'
                     : 'qmode-pill h-7 px-2.5 rounded-lg text-[10px] font-bold bg-white/5 text-slate-400 hover:text-white shrink-0 transition-colors';
             });
+
+            const modeGuides = {
+                standard: '<strong>Standard Meter:</strong> Balanced everyday SPL monitoring with NIOSH 85 dBA hearing-dose tracking.',
+                focus: '<strong>Focus &amp; Remote Work:</strong> Grades background call bleed (&lt;55 dBA ideal) and warns at 70 dBA.',
+                sleep: '<strong>Sleep &amp; Nursery:</strong> High sensitivity to 25–55 dBA bedroom floors and sudden ΔL wake-up spikes.',
+                concert: '<strong>Concert &amp; Event Guard:</strong> Track high-SPL exposure and toggle Earplug NRR (-15/-20 dB) below.',
+                datacenter: '<strong>Low-Hum &amp; Facility Screening:</strong> Inspects L90 steady floor, ΔC−A bass rumble, and tonal Hz peaks.'
+            };
+            if (els.quickModeGuideText) {
+                els.quickModeGuideText.innerHTML = modeGuides[qmode] || modeGuides.standard;
+            }
 
             els.dcDisclaimerBanner.classList.toggle('hidden', !(State.appMode === 'full' && qmode === 'datacenter'));
 
@@ -4469,12 +4580,14 @@ function doGet(e) {
                 }
             }));
 
-            // Scale Modal
+            // Scale & Field Guide Modals
             els.openScaleBtn.addEventListener('click', () => { updateScaleHighlightStyles(); openModal(els.scaleModal); });
             els.closeScaleBtn.addEventListener('click', () => closeModal(els.scaleModal));
+            els.openGuideBtn.addEventListener('click', () => openModal(els.guideModal));
+            els.closeGuideBtn.addEventListener('click', () => closeModal(els.guideModal));
 
             // Backdrop tap closes modals
-            [els.bufferChoiceModal, els.snapshotModal, els.walkModal, els.logbookModal, els.familyModal, els.settingsModal, els.scaleModal].forEach(modal => {
+            [els.bufferChoiceModal, els.snapshotModal, els.walkModal, els.logbookModal, els.familyModal, els.settingsModal, els.scaleModal, els.guideModal].forEach(modal => {
                 modal.addEventListener('click', e => { if (e.target === modal) closeModal(modal); });
             });
         }
