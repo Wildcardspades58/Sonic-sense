@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SonicSense v4 — Mobile Noise Meter & Acoustic Atlas</title>
+    <title>SonicSense v4.1 — Mobile Noise Meter & Acoustic Atlas</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -214,7 +214,7 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
                         <h1 class="text-sm font-extrabold tracking-tight text-white truncate">SonicSense</h1>
-                        <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">v4</span>
+                        <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">v4.1</span>
                     </div>
                     <div class="flex items-center gap-1.5 mt-0.5 h-4">
                         <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0 transition-colors"></span>
@@ -1161,7 +1161,7 @@
         </div>
     </div>
 
-    <!-- MODAL 5: "ARE MY PARENTS GOING DEAF?" — PLAYFUL LIVING ROOM SUITE -->
+    <!-- MODAL 5: "ARE MY PARENTS GOING DEAF?" — PASSIVE LIVING ROOM MONITOR (v4.1) -->
     <div id="familyModal" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="familyModalTitle">
         <div class="modal-sheet bg-slate-900 border-t sm:border border-white/15 rounded-t-[2rem] sm:rounded-[2rem] sm:mb-4 max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
             <div class="h-16 px-5 border-b border-white/10 flex items-center justify-between shrink-0">
@@ -1170,88 +1170,108 @@
                         <span class="text-lg">📺</span>
                         <span>"Are My Parents Going Deaf?" Lab</span>
                     </h2>
-                    <p class="text-[11px] text-slate-400">Playful Living Room Acoustics &amp; TV Volume Check</p>
+                    <p class="text-[11px] text-slate-400">Zero-Tap Passive Living Room Monitor &amp; Age Sweep</p>
                 </div>
                 <button id="closeFamilyBtn" type="button" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 flex items-center justify-center">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
 
-            <div class="p-4 space-y-3.5 overflow-y-auto overflow-x-hidden">
+            <div class="p-4 space-y-3 overflow-y-auto overflow-x-hidden">
                 <!-- Clear Non-Medical Framing Banner -->
-                <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-200 flex items-start gap-2">
+                <div class="p-2.5 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-200 flex items-start gap-2">
                     <i data-lucide="smile" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
-                    <p class="leading-snug"><strong>Just for Fun — Not a Medical Hearing Test:</strong> Measures room acoustics, TV-to-speech ratios, and phone speaker chimes. Consult a licensed audiologist for clinical hearing checks.</p>
+                    <p class="leading-snug"><strong>Playful Acoustics Check (Not Medical):</strong> Passively analyzes your live 30s room buffer—no manual timers needed. Consult a licensed audiologist for clinical hearing tests.</p>
                 </div>
 
-                <!-- TOOL 1: TV VOLUME REALITY CHECK -->
-                <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5">
+                <!-- Listener Age Group Selector (Adjusts TV Comfort Ceiling & Sweep Benchmark) -->
+                <div class="p-3 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
                     <div class="flex items-center justify-between">
-                        <h3 class="text-xs font-extrabold text-white">1. TV Volume Reality Check</h3>
-                        <span class="text-[10px] font-mono text-amber-300">The "WHAT?!" Multiplier</span>
+                        <span class="text-xs font-bold text-white">Primary Viewer Age Group</span>
+                        <span id="ageCeilingTag" class="text-[10px] font-mono text-emerald-300">Comfort Ceiling: 62 dBA</span>
                     </div>
-                    <p class="text-[11px] text-slate-400">Sample 8s of normal couch conversation, then 8s of the TV at its current volume.</p>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button id="measureSpeechBtn" type="button" class="h-10 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-sky-200 font-bold text-xs">
-                            🗣️ Sample Speech (8s)
-                        </button>
-                        <button id="measureTvBtn" type="button" class="h-10 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/35 text-amber-200 font-bold text-xs">
-                            📺 Sample TV (8s)
-                        </button>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-slate-950/80 border border-white/5 text-center font-mono tabular-nums-strict">
-                        <div>
-                            <span class="text-[9px] text-slate-400 block">COUCH SPEECH</span>
-                            <span id="tvSpeechDbVal" class="text-xs font-bold text-sky-300">-- dBA</span>
-                        </div>
-                        <div>
-                            <span class="text-[9px] text-slate-400 block">TV VOLUME</span>
-                            <span id="tvLevelDbVal" class="text-xs font-bold text-amber-300">-- dBA</span>
-                        </div>
-                        <div>
-                            <span class="text-[9px] text-slate-400 block">TV − VOICE GAP</span>
-                            <span id="tvGapDbVal" class="text-xs font-extrabold text-emerald-400">-- dB</span>
-                        </div>
-                    </div>
-                    <div id="tvVerdictBox" class="hidden p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between gap-2">
-                        <p id="tvVerdictText" class="text-[11px] text-slate-200 leading-snug"></p>
-                        <button id="copyTvVerdictBtn" type="button" class="h-7 px-2.5 rounded-lg bg-white/10 text-[10px] font-bold text-white shrink-0">Copy</button>
+                    <div class="grid grid-cols-4 gap-1.5 text-[11px] font-bold">
+                        <button type="button" data-age-group="u40" class="age-group-btn h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200">&lt; 40</button>
+                        <button type="button" data-age-group="40_59" class="age-group-btn h-8 rounded-xl bg-white/5 border border-white/10 text-slate-300">40–59</button>
+                        <button type="button" data-age-group="60_74" class="age-group-btn h-8 rounded-xl bg-white/5 border border-white/10 text-slate-300">60–74</button>
+                        <button type="button" data-age-group="75p" class="age-group-btn h-8 rounded-xl bg-white/5 border border-white/10 text-slate-300">75+</button>
                     </div>
                 </div>
 
-                <!-- TOOL 2: LOMBARD EFFECT PARTY CHECK -->
-                <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-xs font-extrabold text-white">2. Lombard Effect ("Indoor Voice Creep")</h3>
-                        <span class="text-[10px] font-mono text-sky-300">15s Room Check</span>
-                    </div>
-                    <p class="text-[11px] text-slate-400">Tracks 15s of live conversation against the room's L90 floor to measure unconscious voice raising.</p>
+                <!-- 1. PASSIVE LIVE LIVING ROOM VERDICT CARD (Zero-Tap Continuous Analysis) -->
+                <div class="p-3.5 rounded-2xl bg-slate-950/85 border border-white/10 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
-                        <button id="runLombardBtn" type="button" class="h-9 px-3.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 border border-indigo-400/40 text-indigo-200 font-bold text-xs">
-                            Run 15s Lombard Check
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>Passive 30s Room Verdict</span>
+                        </span>
+                        <button id="resetShoutCounterBtn" type="button" class="text-[10px] font-semibold text-slate-400 hover:text-white underline">Reset Counter</button>
+                    </div>
+
+                    <p id="passiveFamilyVerdictText" class="text-xs font-bold text-white leading-snug">
+                        Start Live Mic or a Demo preset to passively monitor TV floor, dialogue clarity, and raised voices.
+                    </p>
+
+                    <!-- 3 Passive Metrics: TV/Room Floor | Dialogue Clarity | "WHAT?!" Shout Spikes -->
+                    <div class="grid grid-cols-3 gap-1.5 pt-1 text-center font-mono tabular-nums-strict">
+                        <div class="p-2 rounded-xl bg-white/[0.03] border border-white/5">
+                            <span class="text-[9px] text-slate-400 block">TV / ROOM L90</span>
+                            <span id="passiveTvFloorVal" class="text-xs font-extrabold text-amber-300">-- dBA</span>
+                            <span id="passiveTvCeilingStatus" class="text-[9px] text-slate-500 block mt-0.5">Waiting</span>
+                        </div>
+                        <div class="p-2 rounded-xl bg-white/[0.03] border border-white/5">
+                            <span class="text-[9px] text-slate-400 block">DIALOGUE CLARITY</span>
+                            <span id="passiveClarityVal" class="text-xs font-extrabold text-sky-300">--</span>
+                            <span id="passiveClaritySub" class="text-[9px] text-slate-500 block mt-0.5">Speech/Bass</span>
+                        </div>
+                        <div class="p-2 rounded-xl bg-white/[0.03] border border-white/5">
+                            <span class="text-[9px] text-slate-400 block">"WHAT?!" SPIKES</span>
+                            <span id="passiveShoutCountVal" class="text-xs font-extrabold text-rose-400">0</span>
+                            <span id="passiveLombardDelta" class="text-[9px] text-slate-500 block mt-0.5">+0 dB creep</span>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-1">
+                        <button id="copyTvVerdictBtn" type="button" class="h-7 px-3 rounded-lg bg-white/10 hover:bg-white/15 text-[10px] font-bold text-white flex items-center gap-1">
+                            <i data-lucide="copy" class="w-3 h-3"></i>
+                            <span>Copy Living Room Audit Card</span>
                         </button>
-                        <span id="lombardResultText" class="text-xs font-mono font-bold text-slate-300">Ready</span>
                     </div>
                 </div>
 
-                <!-- TOOL 3: ROOM CLARITY & HOUSEHOLD CHIME CHECK -->
+                <!-- 2. HANDS-FREE 10-SECOND DESCENDING AGE SWEEP (12 kHz -> 4 kHz) -->
                 <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <h3 class="text-xs font-extrabold text-white">3. Room Clarity &amp; Chime Check</h3>
-                        <span id="roomClarityBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Crystal Clear</span>
+                        <div>
+                            <h3 class="text-xs font-extrabold text-white">1-Tap Descending Age Sweep (12 → 4 kHz)</h3>
+                            <p class="text-[10px] text-slate-400">Raise your hand the moment you first hear the gentle chime</p>
+                        </div>
+                        <span id="sweepFreqReadout" class="font-mono tabular-nums-strict text-xs font-extrabold text-indigo-300">Ready</span>
                     </div>
-                    <p class="text-[11px] text-slate-400">Play safe, volume-capped household appliance chimes to see who in the room hears them first:</p>
-                    <div class="grid grid-cols-3 gap-1.5">
-                        <button type="button" data-chime-hz="2000" class="chime-btn h-10 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-slate-200">
-                            🍿 2 kHz<br><span class="text-[9px] font-normal text-slate-400">Microwave</span>
+
+                    <!-- Live Synchronized Age-Range Dial -->
+                    <div class="space-y-1">
+                        <div class="w-full h-2.5 rounded-full bg-slate-950 border border-white/10 overflow-hidden relative">
+                            <div id="sweepProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400 transition-[width] duration-100" style="width: 0%"></div>
+                        </div>
+                        <div class="grid grid-cols-4 text-[9px] font-mono text-slate-400 text-center">
+                            <span id="dialU40">12 kHz (&lt;40)</span>
+                            <span id="dial4059">10 kHz (40–59)</span>
+                            <span id="dial6074">7 kHz (60–74)</span>
+                            <span id="dial75p">4 kHz (75+)</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button id="startAgeSweepBtn" type="button" class="flex-1 h-10 px-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                            <i data-lucide="volume-2" class="w-4 h-4"></i>
+                            <span id="startAgeSweepLabel">Start 10s Gentle Sweep</span>
                         </button>
-                        <button type="button" data-chime-hz="4000" class="chime-btn h-10 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-slate-200">
-                            🫖 4 kHz<br><span class="text-[9px] font-normal text-slate-400">Kettle Chirp</span>
-                        </button>
-                        <button type="button" data-chime-hz="6000" class="chime-btn h-10 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-slate-200">
-                            🦗 6 kHz<br><span class="text-[9px] font-normal text-slate-400">High Cricket</span>
+                        <button id="heardSweepBtn" type="button" disabled class="h-10 px-3.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 disabled:opacity-40 border border-emerald-400/40 text-emerald-200 font-extrabold text-xs shrink-0">
+                            ✋ I Hear It!
                         </button>
                     </div>
+                    <p id="sweepMarkResult" class="hidden text-[11px] font-semibold text-emerald-300 text-center bg-emerald-500/10 border border-emerald-500/25 rounded-xl py-1.5 px-2"></p>
                 </div>
             </div>
         </div>
@@ -1634,14 +1654,16 @@ function doGet(e) {
             hideDemoFilter: true,
             compareIds: [],
 
-            // Family Living Room Suite
-            tvSpeechSamples: [],
-            tvLevelSamples: [],
-            tvCaptureTarget: null,
-            tvCaptureEnd: 0,
-            lombardActive: false,
-            lombardSamples: [],
-            lombardEnd: 0,
+            // Passive Family Living Room Suite (v4.1)
+            viewerAgeGroup: 'u40',    // 'u40' | '40_59' | '60_74' | '75p'
+            passiveShoutCount: 0,
+            lastShoutSpikeTime: 0,
+            passiveLombardCreep: 0,
+            sweepActive: false,
+            sweepStartTime: 0,
+            sweepCurrentHz: 12000,
+            sweepOsc: null,
+            sweepCtx: null,
 
             // Quiet Room 5s Auto-Calibration
             isAutoCalibrating: false,
@@ -2047,30 +2069,57 @@ function doGet(e) {
             }
         }
 
-        // Play safe, gain-capped Web Audio test chime for Family Living Room Check
-        function playSafeChime(hz) {
+        function stopAgeSweep() {
+            State.sweepActive = false;
+            try {
+                if (State.sweepOsc) State.sweepOsc.stop();
+                if (State.sweepCtx) State.sweepCtx.close().catch(() => {});
+            } catch (e) {}
+            State.sweepOsc = null;
+            State.sweepCtx = null;
+        }
+
+        function startAgeSweep(onComplete) {
+            stopAgeSweep();
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 const ctx = new AudioCtx();
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
                 osc.type = 'sine';
-                osc.frequency.setValueAtTime(hz, ctx.currentTime);
 
-                // Gentle envelope, strictly capped gain (0.12)
+                const durationSec = 10;
+                osc.frequency.setValueAtTime(12000, ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(4000, ctx.currentTime + durationSec);
+
+                // Strictly gain-capped gentle envelope (max 0.10)
                 gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.08);
-                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.85);
+                gain.gain.exponentialRampToValueAtTime(0.10, ctx.currentTime + 0.25);
+                gain.gain.setValueAtTime(0.10, ctx.currentTime + durationSec - 0.3);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + durationSec);
 
                 osc.connect(gain);
                 gain.connect(ctx.destination);
                 osc.start();
-                osc.stop(ctx.currentTime + 0.9);
-                setTimeout(() => ctx.close().catch(() => {}), 1100);
-            } catch (e) {}
+                osc.stop(ctx.currentTime + durationSec + 0.05);
+
+                State.sweepActive = true;
+                State.sweepStartTime = performance.now();
+                State.sweepCurrentHz = 12000;
+                State.sweepOsc = osc;
+                State.sweepCtx = ctx;
+
+                osc.onended = () => {
+                    stopAgeSweep();
+                    if (onComplete) onComplete();
+                };
+                return true;
+            } catch (e) {
+                return false;
+            }
         }
 
-        return { enumerateMics, startLiveMic, startSimulation, stop, sampleFrame, playSafeChime };
+        return { enumerateMics, startLiveMic, startSimulation, stop, sampleFrame, startAgeSweep, stopAgeSweep };
     })();
 
     const StorageAndSync = (() => {
@@ -2570,21 +2619,26 @@ function doGet(e) {
             clearAllContainer: $('clearAllContainer'),
             clearAllSpotsBtn: $('clearAllSpotsBtn'),
 
-            // Family Modal
+            // Family Modal (v4.1 Passive Living Room Monitor + Age Sweep)
             familyModal: $('familyModal'),
             closeFamilyBtn: $('closeFamilyBtn'),
-            measureSpeechBtn: $('measureSpeechBtn'),
-            measureTvBtn: $('measureTvBtn'),
-            tvSpeechDbVal: $('tvSpeechDbVal'),
-            tvLevelDbVal: $('tvLevelDbVal'),
-            tvGapDbVal: $('tvGapDbVal'),
-            tvVerdictBox: $('tvVerdictBox'),
-            tvVerdictText: $('tvVerdictText'),
+            ageGroupBtns: document.querySelectorAll('.age-group-btn'),
+            ageCeilingTag: $('ageCeilingTag'),
+            resetShoutCounterBtn: $('resetShoutCounterBtn'),
+            passiveFamilyVerdictText: $('passiveFamilyVerdictText'),
+            passiveTvFloorVal: $('passiveTvFloorVal'),
+            passiveTvCeilingStatus: $('passiveTvCeilingStatus'),
+            passiveClarityVal: $('passiveClarityVal'),
+            passiveClaritySub: $('passiveClaritySub'),
+            passiveShoutCountVal: $('passiveShoutCountVal'),
+            passiveLombardDelta: $('passiveLombardDelta'),
             copyTvVerdictBtn: $('copyTvVerdictBtn'),
-            runLombardBtn: $('runLombardBtn'),
-            lombardResultText: $('lombardResultText'),
-            roomClarityBadge: $('roomClarityBadge'),
-            chimeBtns: document.querySelectorAll('.chime-btn'),
+            sweepFreqReadout: $('sweepFreqReadout'),
+            sweepProgressBar: $('sweepProgressBar'),
+            startAgeSweepBtn: $('startAgeSweepBtn'),
+            startAgeSweepLabel: $('startAgeSweepLabel'),
+            heardSweepBtn: $('heardSweepBtn'),
+            sweepMarkResult: $('sweepMarkResult'),
 
             // Tune / Settings Modal
             settingsModal: $('settingsModal'),
@@ -2756,15 +2810,13 @@ function doGet(e) {
                 if (elapsed >= 5) finishQuietRoomCalibration();
             }
 
-            // Family Living Room Suite Active Timers
-            if (State.tvCaptureTarget) {
-                if (State.tvCaptureTarget === 'speech') State.tvSpeechSamples.push(dba);
-                else State.tvLevelSamples.push(dba);
-                if (now >= State.tvCaptureEnd) finishTvCheckSegment();
-            }
-            if (State.lombardActive) {
-                State.lombardSamples.push(dba);
-                if (now >= State.lombardEnd) finishLombardCheck();
+            // Passive Living Room "WHAT?!" Shout Detector (Speech spike >= +10 dB over L90 TV floor)
+            if (State.rolling30s.length >= 16) {
+                const l90Floor = Acoustics.calculateL90(State.rolling30s.map(s => s.dba)) || 45;
+                if (dba - l90Floor >= 10 && spec.bands.speech >= 42 && now - State.lastShoutSpikeTime > 4500) {
+                    State.passiveShoutCount += 1;
+                    State.lastShoutSpikeTime = now;
+                }
             }
 
             if (!State.isHeld) {
@@ -2993,8 +3045,38 @@ function doGet(e) {
                 const speechMask = l90 >= 62 ? 'High Privacy (Masked)' : l90 >= 48 ? 'Moderate Masking' : 'Low Privacy (Carries)';
                 els.iqMaskVal.textContent = speechMask;
 
-                const clarity = State.bandEnergies.speech >= 45 && db < 68 ? 'Crystal Clear' : 'Muffled — Ask "Huh?"';
-                els.roomClarityBadge.textContent = clarity;
+                // Passive Living Room Monitor Calculations (v4.1)
+                const leq30 = Acoustics.calculateLeq(vals);
+                const lombardCreep = Math.max(0, leq30 - l90);
+                State.passiveLombardCreep = lombardCreep;
+
+                const ceilings = { u40: 62, '40_59': 65, '60_74': 68, '75p': 71 };
+                const ceiling = ceilings[State.viewerAgeGroup] || 62;
+                const clarityRatio = State.bandEnergies.speech / Math.max(12, State.bandEnergies.low);
+                const isMuffled = clarityRatio < 1.15 && State.bandEnergies.low > 36;
+
+                els.passiveTvFloorVal.textContent = `${l90.toFixed(1)} dBA`;
+                els.passiveTvCeilingStatus.textContent = l90 > ceiling ? `Over ${ceiling} dBA` : `Under ${ceiling} dBA`;
+                els.passiveTvCeilingStatus.className = l90 > ceiling ? 'text-[9px] text-rose-400 font-bold block mt-0.5' : 'text-[9px] text-emerald-400 block mt-0.5';
+
+                els.passiveClarityVal.textContent = isMuffled ? 'Muffled' : 'Crystal Clear';
+                els.passiveClarityVal.className = isMuffled ? 'text-xs font-extrabold text-amber-300' : 'text-xs font-extrabold text-emerald-300';
+                els.passiveClaritySub.textContent = `Speech ${State.bandEnergies.speech}% / Bass ${State.bandEnergies.low}%`;
+
+                els.passiveShoutCountVal.textContent = String(State.passiveShoutCount);
+                els.passiveLombardDelta.textContent = `+${lombardCreep.toFixed(1)} dB creep`;
+
+                let verdict = '';
+                if (isMuffled && l90 <= ceiling) {
+                    verdict = `Verdict: Not Deaf — TV Is Bass-Muffled! Low rumble (${State.bandEnergies.low}%) is drowning out consonant clarity. Enable Dialogue Boost or Subtitles.`;
+                } else if (l90 > ceiling && State.passiveShoutCount >= 2) {
+                    verdict = `Verdict: Certified "WHAT?!" Zone! TV floor (${l90.toFixed(0)} dBA) exceeds the ${ceiling} dBA age comfort ceiling with ${State.passiveShoutCount} raised-voice spikes.`;
+                } else if (l90 > ceiling) {
+                    verdict = `Verdict: Action-Movie Volume (${l90.toFixed(0)} dBA floor vs. ${ceiling} dBA comfort target). Consider turning down bass or dynamic range.`;
+                } else {
+                    verdict = `Verdict: Balanced Living Room! Steady floor (${l90.toFixed(0)} dBA) is comfortable for this age group with clear speech.`;
+                }
+                els.passiveFamilyVerdictText.textContent = verdict;
             }
             els.iqTonalVal.textContent = State.tonalPeakHz ? `${State.tonalPeakHz} Hz Tone` : 'Broadband';
 
@@ -3796,84 +3878,73 @@ function doGet(e) {
         }
 
         // =====================================================================
-        // "ARE MY PARENTS GOING DEAF?" — LIVING ROOM SUITE LOGIC
+        // "ARE MY PARENTS GOING DEAF?" — PASSIVE LIVING ROOM & AGE SWEEP (v4.1)
         // =====================================================================
-        function startTvSegment(target) {
-            if (State.mode === 'standby') {
-                startLiveMicFlow().then(() => { if (State.mode !== 'standby') triggerTvSegment(target); });
-            } else {
-                triggerTvSegment(target);
-            }
+        let sweepUiTimer = null;
+
+        function setViewerAgeGroup(group) {
+            State.viewerAgeGroup = group;
+            const ceilings = { u40: 62, '40_59': 65, '60_74': 68, '75p': 71 };
+            els.ageCeilingTag.textContent = `Comfort Ceiling: ${ceilings[group] || 62} dBA`;
+            els.ageGroupBtns.forEach(btn => {
+                const act = btn.getAttribute('data-age-group') === group;
+                btn.className = act
+                    ? 'age-group-btn h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200'
+                    : 'age-group-btn h-8 rounded-xl bg-white/5 border border-white/10 text-slate-300';
+            });
+            renderThrottledContextUI();
         }
 
-        function triggerTvSegment(target) {
-            State.tvCaptureTarget = target;
-            State.tvCaptureEnd = performance.now() + 8000;
-            if (target === 'speech') {
-                State.tvSpeechSamples = [];
-                els.measureSpeechBtn.textContent = 'Listening (8s)...';
-            } else {
-                State.tvLevelSamples = [];
-                els.measureTvBtn.textContent = 'Listening (8s)...';
-            }
-            showToast(`Sampling ${target === 'speech' ? 'normal couch speech' : 'TV volume'} for 8 seconds...`);
+        function resetSweepUI() {
+            if (sweepUiTimer) { clearInterval(sweepUiTimer); sweepUiTimer = null; }
+            els.startAgeSweepLabel.textContent = 'Start 10s Gentle Sweep';
+            els.heardSweepBtn.disabled = true;
+            els.sweepFreqReadout.textContent = 'Ready';
+            els.sweepProgressBar.style.width = '0%';
         }
 
-        function finishTvCheckSegment() {
-            const target = State.tvCaptureTarget;
-            State.tvCaptureTarget = null;
-            els.measureSpeechBtn.textContent = '🗣️ Sample Speech (8s)';
-            els.measureTvBtn.textContent = '📺 Sample TV (8s)';
-
-            if (target === 'speech' && State.tvSpeechSamples.length) {
-                const leq = Acoustics.calculateLeq(State.tvSpeechSamples).toFixed(1);
-                els.tvSpeechDbVal.textContent = `${leq} dBA`;
-                els.tvSpeechDbVal.dataset.val = leq;
-            } else if (target === 'tv' && State.tvLevelSamples.length) {
-                const leq = Acoustics.calculateLeq(State.tvLevelSamples).toFixed(1);
-                els.tvLevelDbVal.textContent = `${leq} dBA`;
-                els.tvLevelDbVal.dataset.val = leq;
+        function toggleAgeSweep() {
+            if (State.sweepActive) {
+                AudioEngine.stopAgeSweep();
+                resetSweepUI();
+                return;
             }
-
-            const sVal = Number(els.tvSpeechDbVal.dataset.val);
-            const tVal = Number(els.tvLevelDbVal.dataset.val);
-            if (sVal && tVal) {
-                const gap = (tVal - sVal).toFixed(1);
-                els.tvGapDbVal.textContent = `${Number(gap) >= 0 ? '+' : ''}${gap} dB`;
-                let verdict = '';
-                if (gap <= 4) verdict = `Balanced Living Room (+${gap} dB): TV matches normal conversation.`;
-                else if (gap <= 10) verdict = `Action Movie Creep (+${gap} dB): TV is noticeably louder than couch talk.`;
-                else verdict = `IMAX Living Room (+${gap} dB): TV is ${gap} dB above speech — certified "WHAT?!" territory!`;
-                els.tvVerdictText.textContent = verdict;
-                els.tvVerdictBox.classList.remove('hidden');
+            els.sweepMarkResult.classList.add('hidden');
+            const started = AudioEngine.startAgeSweep(() => {
+                resetSweepUI();
+            });
+            if (!started) {
+                showToast('Unable to start audio sweep on this device.');
+                return;
             }
+            els.startAgeSweepLabel.textContent = 'Stop Sweep';
+            els.heardSweepBtn.disabled = false;
+
+            sweepUiTimer = setInterval(() => {
+                if (!State.sweepActive) return resetSweepUI();
+                const elapsed = (performance.now() - State.sweepStartTime) / 1000;
+                const pct = Acoustics.clamp(elapsed / 10, 0, 1);
+                const hz = Math.round(12000 - pct * 8000);
+                State.sweepCurrentHz = hz;
+                els.sweepFreqReadout.textContent = `${(hz / 1000).toFixed(1)} kHz`;
+                els.sweepProgressBar.style.width = `${(pct * 100).toFixed(1)}%`;
+            }, 80);
         }
 
-        function startLombardCheck() {
-            if (State.mode === 'standby') {
-                startLiveMicFlow().then(() => { if (State.mode !== 'standby') triggerLombard(); });
-            } else {
-                triggerLombard();
-            }
-        }
+        function markSweepHeard() {
+            if (!State.sweepActive) return;
+            const hz = State.sweepCurrentHz;
+            AudioEngine.stopAgeSweep();
+            resetSweepUI();
 
-        function triggerLombard() {
-            State.lombardActive = true;
-            State.lombardSamples = [];
-            State.lombardEnd = performance.now() + 15000;
-            els.runLombardBtn.textContent = 'Tracking 15s...';
-            showToast('Tracking 15s of room conversation vs. L90 floor...');
-        }
+            let bracket = '75+ benchmark';
+            if (hz >= 11000) bracket = 'Under 35 benchmark (sharp high-frequency pickup!)';
+            else if (hz >= 9000) bracket = '40s–50s benchmark';
+            else if (hz >= 6500) bracket = '60s–70s benchmark';
+            else bracket = '75+ / high-rolloff benchmark';
 
-        function finishLombardCheck() {
-            State.lombardActive = false;
-            els.runLombardBtn.textContent = 'Run 15s Lombard Check';
-            if (!State.lombardSamples.length) return;
-            const l90 = Acoustics.calculateL90(State.lombardSamples) || 40;
-            const avg = Acoustics.calculateLeq(State.lombardSamples);
-            const creep = Math.max(0, avg - l90).toFixed(1);
-            els.lombardResultText.textContent = `+${creep} dB over L90 (${l90.toFixed(0)} dBA floor)`;
-            showToast(`Lombard Effect: Voices raised +${creep} dB above room floor!`);
+            els.sweepMarkResult.textContent = `✋ First heard at ${(hz / 1000).toFixed(1)} kHz — matches ${bracket}`;
+            els.sweepMarkResult.classList.remove('hidden');
         }
 
         // =====================================================================
@@ -4304,21 +4375,31 @@ function doGet(e) {
                 showToast('Cleared all local spots and audio receipts.');
             });
 
-            // Family Living Room Suite
-            els.openFamilyBtn.addEventListener('click', () => openModal(els.familyModal));
-            els.closeFamilyBtn.addEventListener('click', () => closeModal(els.familyModal));
-            els.measureSpeechBtn.addEventListener('click', () => startTvSegment('speech'));
-            els.measureTvBtn.addEventListener('click', () => startTvSegment('tv'));
-            els.copyTvVerdictBtn.addEventListener('click', () => {
-                copyTextSafe(`Living Room TV Audit: Speech ${els.tvSpeechDbVal.textContent}, TV ${els.tvLevelDbVal.textContent} (${els.tvGapDbVal.textContent}) — ${els.tvVerdictText.textContent}`);
-                showToast('Copied TV Volume Reality Check card!');
+            // Passive Family Living Room Suite (v4.1)
+            els.openFamilyBtn.addEventListener('click', () => {
+                if (State.mode === 'standby') startLiveMicFlow();
+                renderThrottledContextUI();
+                openModal(els.familyModal);
             });
-            els.runLombardBtn.addEventListener('click', startLombardCheck);
-            els.chimeBtns.forEach(btn => btn.addEventListener('click', () => {
-                const hz = Number(btn.getAttribute('data-chime-hz'));
-                AudioEngine.playSafeChime(hz);
-                showToast(`Played safe ${hz} Hz household chime.`);
+            els.closeFamilyBtn.addEventListener('click', () => {
+                if (State.sweepActive) { AudioEngine.stopAgeSweep(); resetSweepUI(); }
+                closeModal(els.familyModal);
+            });
+            els.ageGroupBtns.forEach(btn => btn.addEventListener('click', () => {
+                setViewerAgeGroup(btn.getAttribute('data-age-group'));
             }));
+            els.resetShoutCounterBtn.addEventListener('click', () => {
+                State.passiveShoutCount = 0;
+                renderThrottledContextUI();
+                showToast('Reset "WHAT?!" spike counter.');
+            });
+            els.copyTvVerdictBtn.addEventListener('click', () => {
+                const summary = `SonicSense Living Room Audit: TV/Room L90 ${els.passiveTvFloorVal.textContent} | Clarity: ${els.passiveClarityVal.textContent} (${els.passiveClaritySub.textContent}) | "WHAT?!" Spikes: ${els.passiveShoutCountVal.textContent} — ${els.passiveFamilyVerdictText.textContent}`;
+                copyTextSafe(summary);
+                showToast('Copied Living Room Audit Card!');
+            });
+            els.startAgeSweepBtn.addEventListener('click', toggleAgeSweep);
+            els.heardSweepBtn.addEventListener('click', markSweepHeard);
 
             // Tune / Settings Drawer
             els.openSettingsBtn.addEventListener('click', () => {
