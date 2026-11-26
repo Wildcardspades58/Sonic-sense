@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SonicSense v4.2 — Mobile Noise Meter & Acoustic Atlas</title>
+    <title>SonicSense v4.3 — Mobile Noise Meter & Acoustic Atlas</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -292,7 +292,7 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
                         <h1 class="text-sm font-extrabold tracking-tight text-white truncate">SonicSense</h1>
-                        <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">v4.2</span>
+                        <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">v4.3</span>
                     </div>
                     <div class="flex items-center gap-1.5 mt-0.5 h-4">
                         <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0 transition-colors"></span>
@@ -1250,16 +1250,16 @@
         </div>
     </div>
 
-    <!-- MODAL 5: "ARE MY PARENTS GOING DEAF?" — PASSIVE LIVING ROOM MONITOR (v4.1) -->
+    <!-- MODAL 5: "ARE MY PARENTS GOING DEAF?" — OLD-PERSON-PROOF HOME CHECK (v4.3) -->
     <div id="familyModal" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="familyModalTitle">
-        <div class="modal-sheet bg-slate-900 border-t sm:border border-white/15 rounded-t-[2rem] sm:rounded-[2rem] sm:mb-4 max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
+        <div class="modal-sheet bg-slate-900 border-t sm:border border-white/15 rounded-t-[2rem] sm:rounded-[2rem] sm:mb-4 max-h-[93dvh] flex flex-col shadow-2xl overflow-hidden">
             <div class="h-16 px-5 border-b border-white/10 flex items-center justify-between shrink-0">
                 <div>
                     <h2 id="familyModalTitle" class="text-base font-bold text-white flex items-center gap-2">
                         <span class="text-lg">📺</span>
-                        <span>"Are My Parents Going Deaf?" Lab</span>
+                        <span>Home Hearing &amp; TV Check</span>
                     </h2>
-                    <p class="text-[11px] text-slate-400">Zero-Tap Passive Living Room Monitor &amp; Age Sweep</p>
+                    <p class="text-[11px] text-slate-400">Volume-Verified Living Room &amp; Speech-Clarity Check</p>
                 </div>
                 <button id="closeFamilyBtn" type="button" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 flex items-center justify-center">
                     <i data-lucide="x" class="w-4 h-4"></i>
@@ -1267,54 +1267,50 @@
             </div>
 
             <div class="p-4 space-y-3 overflow-y-auto overflow-x-hidden">
-                <!-- Clear Non-Medical Framing & How-To Banner -->
-                <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-200 space-y-1.5">
+                <!-- Clear Non-Medical Framing & Easy 2-Part Overview -->
+                <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-100 space-y-1">
                     <div class="flex items-start gap-2">
-                        <i data-lucide="smile" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
-                        <p class="leading-snug"><strong>How It Works (Playful Room Check — Not Medical):</strong> Set your phone on the coffee table while watching TV. SonicSense passively separates steady TV volume (<strong>L90</strong>) from sudden raised-voice spikes (<strong>+10 dB</strong>) and checks if heavy bass is muddying speech consonants.</p>
+                        <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                        <p class="leading-snug"><strong>Informational Home Check (Not a Medical Diagnosis):</strong> Uses two simple checks—<em>Part A (TV Room Check)</em> and <em>Part B (Consonant Clarity Check)</em>—to help decide if booking an audiologist visit makes sense.</p>
                     </div>
-                    <p class="text-[10px] text-amber-300/90 pl-6 leading-snug">
-                        <strong>Quick Tip:</strong> If <em>Dialogue Clarity</em> reads <strong>Muffled</strong>, turn on TV <em>Dialogue Boost / Captions</em> before blaming anyone's ears! Consult an audiologist for clinical tests.
-                    </p>
                 </div>
 
-                <!-- Listener Age Group Selector (Adjusts TV Comfort Ceiling & Sweep Benchmark) -->
+                <!-- Listener Age Group Selector -->
                 <div class="p-3 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-white">Primary Viewer Age Group</span>
-                        <span id="ageCeilingTag" class="text-[10px] font-mono text-emerald-300">Comfort Ceiling: 62 dBA</span>
+                        <span class="text-xs font-bold text-white">1. Select Viewer's Age Group</span>
+                        <span id="ageCeilingTag" class="text-[11px] font-mono text-emerald-300">Comfort Target: ≤ 62 dBA</span>
                     </div>
-                    <div class="grid grid-cols-4 gap-1.5 text-[11px] font-bold">
-                        <button type="button" data-age-group="u40" class="age-group-btn h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200">&lt; 40</button>
-                        <button type="button" data-age-group="40_59" class="age-group-btn h-8 rounded-xl bg-white/5 border border-white/10 text-slate-300">40–59</button>
-                        <button type="button" data-age-group="60_74" class="age-group-btn h-8 rounded-xl bg-white/5 border border-white/10 text-slate-300">60–74</button>
-                        <button type="button" data-age-group="75p" class="age-group-btn h-8 rounded-xl bg-white/5 border border-white/10 text-slate-300">75+</button>
+                    <div class="grid grid-cols-4 gap-1.5 text-xs font-bold">
+                        <button type="button" data-age-group="u40" class="age-group-btn h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200">&lt; 40</button>
+                        <button type="button" data-age-group="40_59" class="age-group-btn h-9 rounded-xl bg-white/5 border border-white/10 text-slate-300">40–59</button>
+                        <button type="button" data-age-group="60_74" class="age-group-btn h-9 rounded-xl bg-white/5 border border-white/10 text-slate-300">60–74</button>
+                        <button type="button" data-age-group="75p" class="age-group-btn h-9 rounded-xl bg-white/5 border border-white/10 text-slate-300">75+</button>
                     </div>
                 </div>
 
-                <!-- 1. PASSIVE LIVE LIVING ROOM VERDICT CARD (Zero-Tap Continuous Analysis) -->
+                <!-- PART A: PASSIVE LIVING ROOM TV & SHOUT MONITOR -->
                 <div class="p-3.5 rounded-2xl bg-slate-950/85 border border-white/10 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span>Passive 30s Room Verdict</span>
+                            <span>Part A: Passive TV &amp; Room Check</span>
                         </span>
-                        <button id="resetShoutCounterBtn" type="button" class="text-[10px] font-semibold text-slate-400 hover:text-white underline">Reset Counter</button>
+                        <button id="resetShoutCounterBtn" type="button" class="text-[11px] font-semibold text-slate-400 hover:text-white underline">Reset Spikes</button>
                     </div>
 
                     <p id="passiveFamilyVerdictText" class="text-xs font-bold text-white leading-snug">
-                        Start Live Mic or a Demo preset to passively monitor TV floor, dialogue clarity, and raised voices.
+                        Place phone on the coffee table while watching TV to passively check steady volume and speech clarity.
                     </p>
 
-                    <!-- 3 Passive Metrics: TV/Room Floor | Dialogue Clarity | "WHAT?!" Shout Spikes -->
-                    <div class="grid grid-cols-3 gap-1.5 pt-1 text-center font-mono tabular-nums-strict">
+                    <div class="grid grid-cols-3 gap-1.5 pt-0.5 text-center font-mono tabular-nums-strict">
                         <div class="p-2 rounded-xl bg-white/[0.03] border border-white/5">
-                            <span class="text-[9px] text-slate-400 block">TV / ROOM L90</span>
+                            <span class="text-[9px] text-slate-400 block">STEADY TV (L90)</span>
                             <span id="passiveTvFloorVal" class="text-xs font-extrabold text-amber-300">-- dBA</span>
                             <span id="passiveTvCeilingStatus" class="text-[9px] text-slate-500 block mt-0.5">Waiting</span>
                         </div>
                         <div class="p-2 rounded-xl bg-white/[0.03] border border-white/5">
-                            <span class="text-[9px] text-slate-400 block">DIALOGUE CLARITY</span>
+                            <span class="text-[9px] text-slate-400 block">TV AUDIO MIX</span>
                             <span id="passiveClarityVal" class="text-xs font-extrabold text-sky-300">--</span>
                             <span id="passiveClaritySub" class="text-[9px] text-slate-500 block mt-0.5">Speech/Bass</span>
                         </div>
@@ -1324,48 +1320,70 @@
                             <span id="passiveLombardDelta" class="text-[9px] text-slate-500 block mt-0.5">+0 dB creep</span>
                         </div>
                     </div>
-
-                    <div class="flex justify-end pt-1">
-                        <button id="copyTvVerdictBtn" type="button" class="h-7 px-3 rounded-lg bg-white/10 hover:bg-white/15 text-[10px] font-bold text-white flex items-center gap-1">
-                            <i data-lucide="copy" class="w-3 h-3"></i>
-                            <span>Copy Living Room Audit Card</span>
-                        </button>
-                    </div>
                 </div>
 
-                <!-- 2. HANDS-FREE 10-SECOND DESCENDING AGE SWEEP (12 kHz -> 4 kHz) -->
+                <!-- PART B: OLD-PERSON-PROOF CONSONANT & AGE CLARITY SWEEP (8 kHz -> 2 kHz) -->
                 <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5">
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-start justify-between gap-2">
                         <div>
-                            <h3 class="text-xs font-extrabold text-white">1-Tap Descending Age Sweep (12 → 4 kHz)</h3>
-                            <p class="text-[10px] text-slate-400">Raise your hand the moment you first hear the gentle chime</p>
+                            <h3 class="text-xs font-extrabold text-white">Part B: Speech-Clarity Tone Sweep (8 → 2 kHz)</h3>
+                            <p class="text-[11px] text-slate-300 leading-snug mt-0.5">
+                                <strong>1.</strong> Mute TV &amp; set phone volume to <strong>~50%</strong>.<br>
+                                <strong>2.</strong> Hold phone at <strong>arm's length</strong>, tap Start, and tap the big green button the instant you hear the tone.
+                            </p>
                         </div>
-                        <span id="sweepFreqReadout" class="font-mono tabular-nums-strict text-xs font-extrabold text-indigo-300">Ready</span>
+                        <span id="sweepFreqReadout" class="font-mono tabular-nums-strict text-xs font-extrabold text-indigo-300 shrink-0">Ready</span>
                     </div>
 
-                    <!-- Live Synchronized Age-Range Dial -->
+                    <!-- Live Mic-Verified Loudness & Quiet-Room Gate Pill -->
+                    <div id="sweepEnvCheckPill" class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-white/10 text-[11px] flex items-center justify-between gap-2">
+                        <span id="sweepRoomStatusText" class="text-slate-300 truncate">Room Check: Waiting for mic...</span>
+                        <span id="sweepOutputLevelText" class="font-mono font-bold text-sky-300 shrink-0">Chime: --</span>
+                    </div>
+
+                    <!-- Synchronized Speech-Banana Frequency Progress Bar -->
                     <div class="space-y-1">
-                        <div class="w-full h-2.5 rounded-full bg-slate-950 border border-white/10 overflow-hidden relative">
+                        <div class="w-full h-3 rounded-full bg-slate-950 border border-white/10 overflow-hidden relative">
                             <div id="sweepProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400 transition-[width] duration-100" style="width: 0%"></div>
                         </div>
                         <div class="grid grid-cols-4 text-[9px] font-mono text-slate-400 text-center">
-                            <span id="dialU40">12 kHz (&lt;40)</span>
-                            <span id="dial4059">10 kHz (40–59)</span>
-                            <span id="dial6074">7 kHz (60–74)</span>
-                            <span id="dial75p">4 kHz (75+)</span>
+                            <span>8 kHz (Crisp)</span>
+                            <span>6 kHz (50s–60s)</span>
+                            <span>4 kHz ("s, f, th")</span>
+                            <span>2 kHz (Core Speech)</span>
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-2">
-                        <button id="startAgeSweepBtn" type="button" class="flex-1 h-10 px-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                    <!-- Oversized, High-Contrast Senior-Friendly Controls -->
+                    <div class="space-y-2 pt-0.5">
+                        <button id="startAgeSweepBtn" type="button" class="w-full h-11 px-4 rounded-2xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors">
                             <i data-lucide="volume-2" class="w-4 h-4"></i>
-                            <span id="startAgeSweepLabel">Start 10s Gentle Sweep</span>
+                            <span id="startAgeSweepLabel">Start 12-Second Clarity Sweep</span>
                         </button>
-                        <button id="heardSweepBtn" type="button" disabled class="h-10 px-3.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 disabled:opacity-40 border border-emerald-400/40 text-emerald-200 font-extrabold text-xs shrink-0">
-                            ✋ I Hear It!
+
+                        <button id="heardSweepBtn" type="button" disabled class="w-full h-14 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-white/5 disabled:text-slate-500 disabled:border-white/10 text-slate-950 border border-emerald-300 font-extrabold text-base shadow-lg flex items-center justify-center gap-2 transition-colors">
+                            <span>✋ TAP HERE WHEN YOU HEAR IT</span>
                         </button>
                     </div>
-                    <p id="sweepMarkResult" class="hidden text-[11px] font-semibold text-emerald-300 text-center bg-emerald-500/10 border border-emerald-500/25 rounded-xl py-1.5 px-2"></p>
+
+                    <div id="sweepMarkResult" class="hidden p-3 rounded-2xl bg-emerald-500/12 border border-emerald-400/35 text-xs text-emerald-100 space-y-1"></div>
+                </div>
+
+                <!-- COMBINED "SHOULD I SEE A DOCTOR?" SUMMARY CARD + 1-TAP COPY FOR DOCTOR -->
+                <div class="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-400/30 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-sky-200 flex items-center gap-1.5">
+                            <i data-lucide="stethoscope" class="w-4 h-4 text-sky-400"></i>
+                            <span>Next-Step Guidance</span>
+                        </span>
+                        <button id="copyTvVerdictBtn" type="button" class="h-7 px-2.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-[11px] font-bold text-sky-100 flex items-center gap-1">
+                            <i data-lucide="copy" class="w-3 h-3"></i>
+                            <span>Copy Notes for Doctor</span>
+                        </button>
+                    </div>
+                    <p id="doctorGuidanceText" class="text-[11px] text-slate-200 leading-relaxed">
+                        Run <strong>Part A</strong> (TV room check) and <strong>Part B</strong> (12-second clarity sweep) to generate a plain-English summary you can share with family or an audiologist.
+                    </p>
                 </div>
             </div>
         </div>
@@ -1755,7 +1773,10 @@ function doGet(e) {
             passiveLombardCreep: 0,
             sweepActive: false,
             sweepStartTime: 0,
-            sweepCurrentHz: 12000,
+            sweepCurrentHz: 8000,
+            sweepObservedPeakDba: 0,
+            sweepRoomFloorDba: 40,
+            lastSweepHeardHz: null,
             sweepOsc: null,
             sweepCtx: null,
 
@@ -2182,14 +2203,14 @@ function doGet(e) {
                 const gain = ctx.createGain();
                 osc.type = 'sine';
 
-                const durationSec = 10;
-                osc.frequency.setValueAtTime(12000, ctx.currentTime);
-                osc.frequency.linearRampToValueAtTime(4000, ctx.currentTime + durationSec);
+                const durationSec = 12;
+                osc.frequency.setValueAtTime(8000, ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(2000, ctx.currentTime + durationSec);
 
-                // Strictly gain-capped gentle envelope (max 0.10)
+                // Strictly gain-capped gentle envelope (max 0.11)
                 gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.10, ctx.currentTime + 0.25);
-                gain.gain.setValueAtTime(0.10, ctx.currentTime + durationSec - 0.3);
+                gain.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + 0.25);
+                gain.gain.setValueAtTime(0.11, ctx.currentTime + durationSec - 0.3);
                 gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + durationSec);
 
                 osc.connect(gain);
@@ -2199,7 +2220,8 @@ function doGet(e) {
 
                 State.sweepActive = true;
                 State.sweepStartTime = performance.now();
-                State.sweepCurrentHz = 12000;
+                State.sweepCurrentHz = 8000;
+                State.sweepObservedPeakDba = 0;
                 State.sweepOsc = osc;
                 State.sweepCtx = ctx;
 
@@ -2729,10 +2751,13 @@ function doGet(e) {
             copyTvVerdictBtn: $('copyTvVerdictBtn'),
             sweepFreqReadout: $('sweepFreqReadout'),
             sweepProgressBar: $('sweepProgressBar'),
+            sweepRoomStatusText: $('sweepRoomStatusText'),
+            sweepOutputLevelText: $('sweepOutputLevelText'),
             startAgeSweepBtn: $('startAgeSweepBtn'),
             startAgeSweepLabel: $('startAgeSweepLabel'),
             heardSweepBtn: $('heardSweepBtn'),
             sweepMarkResult: $('sweepMarkResult'),
+            doctorGuidanceText: $('doctorGuidanceText'),
 
             // Tune / Settings Modal
             settingsModal: $('settingsModal'),
@@ -3179,15 +3204,29 @@ function doGet(e) {
 
                 let verdict = '';
                 if (isMuffled && l90 <= ceiling) {
-                    verdict = `Verdict: Not Deaf — TV Is Bass-Muffled! Low rumble (${State.bandEnergies.low}%) is drowning out consonant clarity. Enable Dialogue Boost or Subtitles.`;
+                    verdict = `TV Audio Mix Issue (Not Ears): Heavy bass (${State.bandEnergies.low}%) is muddying speech consonants. Turn on TV Dialogue Boost or Captions.`;
                 } else if (l90 > ceiling && State.passiveShoutCount >= 2) {
-                    verdict = `Verdict: Certified "WHAT?!" Zone! TV floor (${l90.toFixed(0)} dBA) exceeds the ${ceiling} dBA age comfort ceiling with ${State.passiveShoutCount} raised-voice spikes.`;
+                    verdict = `High TV Floor (${l90.toFixed(0)} dBA) + ${State.passiveShoutCount} "WHAT?!" Spikes: TV is well above the ${ceiling} dBA target and people are raising voices over it.`;
                 } else if (l90 > ceiling) {
-                    verdict = `Verdict: Action-Movie Volume (${l90.toFixed(0)} dBA floor vs. ${ceiling} dBA comfort target). Consider turning down bass or dynamic range.`;
+                    verdict = `Elevated TV Volume (${l90.toFixed(0)} dBA vs. ${ceiling} dBA target): Try lowering TV volume to ~60 dBA with captions on to test speech comfort.`;
                 } else {
-                    verdict = `Verdict: Balanced Living Room! Steady floor (${l90.toFixed(0)} dBA) is comfortable for this age group with clear speech.`;
+                    verdict = `Balanced Room (${l90.toFixed(0)} dBA steady floor): Comfortable volume for this age group with clear speech balance.`;
                 }
                 els.passiveFamilyVerdictText.textContent = verdict;
+
+                // Update Part B Room Quietness Indicator when sweep is idle
+                if (!State.sweepActive && els.sweepRoomStatusText) {
+                    State.sweepRoomFloorDba = db;
+                    if (db <= 48) {
+                        els.sweepRoomStatusText.textContent = `Room Quiet (${Math.round(db)} dBA) — Good for Sweep`;
+                        els.sweepRoomStatusText.className = 'text-emerald-300 font-semibold truncate';
+                    } else {
+                        els.sweepRoomStatusText.textContent = `Room Noisy (${Math.round(db)} dBA) — Mute TV First`;
+                        els.sweepRoomStatusText.className = 'text-amber-300 font-semibold truncate';
+                    }
+                }
+
+                updateCombinedDoctorGuidance(l90, ceiling, isMuffled);
             }
             els.iqTonalVal.textContent = State.tonalPeakHz ? `${State.tonalPeakHz} Hz Tone` : 'Broadband';
 
@@ -4006,23 +4045,53 @@ function doGet(e) {
             renderThrottledContextUI();
         }
 
-        function resetSweepUI() {
+        function updateCombinedDoctorGuidance(l90 = null, ceiling = 62, isMuffled = false) {
+            if (!els.doctorGuidanceText) return;
+            const heardHz = State.lastSweepHeardHz;
+            const highTv = l90 !== null && l90 > ceiling && !isMuffled;
+            const lowSweep = heardHz !== null && heardHz <= 4200;
+
+            if (lowSweep && highTv) {
+                els.doctorGuidanceText.innerHTML = `<strong class="text-amber-300">Worth Scheduling a Hearing Check:</strong> Both clues point to possible high-frequency consonant roll-off—steady TV volume was elevated (${l90.toFixed(0)} dBA) and the clarity chime wasn't heard until <strong>${(heardHz / 1000).toFixed(1)} kHz</strong> (inside the 2–4 kHz speech consonant zone). Consider booking a baseline exam with an audiologist.`;
+            } else if (lowSweep) {
+                els.doctorGuidanceText.innerHTML = `<strong class="text-amber-300">Consider a Baseline Audiology Visit:</strong> The chime wasn't heard until <strong>${(heardHz / 1000).toFixed(1)} kHz</strong>. Double-check that your phone media volume was at least <strong>50%</strong> in a quiet room; if it was and you still missed 4–6 kHz, a quick clinical hearing screen is a smart next step.`;
+            } else if (heardHz !== null && heardHz > 4200 && highTv) {
+                els.doctorGuidanceText.innerHTML = `<strong class="text-sky-300">Likely Room Acoustics or TV Mix:</strong> You caught the clarity tone at <strong>${(heardHz / 1000).toFixed(1)} kHz</strong>, which suggests consonant pickup is intact. Try TV Dialogue Boost, moving closer, or reducing background room noise before worrying about hearing loss.`;
+            } else if (heardHz !== null) {
+                els.doctorGuidanceText.innerHTML = `<strong class="text-emerald-300">Looking Good on Both Checks:</strong> You heard the clarity sweep at <strong>${(heardHz / 1000).toFixed(1)} kHz</strong> (well above the core 2–4 kHz speech consonant band) and your room levels look comfortable.`;
+            }
+        }
+
+        function resetSweepUI(completedWithoutTap = false) {
             if (sweepUiTimer) { clearInterval(sweepUiTimer); sweepUiTimer = null; }
-            els.startAgeSweepLabel.textContent = 'Start 10s Gentle Sweep';
+            els.startAgeSweepLabel.textContent = 'Start 12-Second Clarity Sweep';
             els.heardSweepBtn.disabled = true;
             els.sweepFreqReadout.textContent = 'Ready';
             els.sweepProgressBar.style.width = '0%';
+
+            if (completedWithoutTap) {
+                State.lastSweepHeardHz = 2000;
+                const lowVolume = State.sweepObservedPeakDba > 0 && State.sweepObservedPeakDba < 46;
+                els.sweepMarkResult.innerHTML = lowVolume
+                    ? `<strong>⚠️ Phone Volume Was Too Low (${Math.round(State.sweepObservedPeakDba)} dBA):</strong> Turn your phone's side volume buttons up to <strong>50–60%</strong> and run the 12-second sweep again.`
+                    : `<strong>Sweep Finished Without Tap (≤ 2.0 kHz):</strong> If your phone volume was at 50%+ in a quiet room, missing tones down to 2 kHz is a strong reason to schedule a professional hearing check.`;
+                els.sweepMarkResult.classList.remove('hidden');
+                updateCombinedDoctorGuidance();
+            }
         }
 
         function toggleAgeSweep() {
             if (State.sweepActive) {
                 AudioEngine.stopAgeSweep();
-                resetSweepUI();
+                resetSweepUI(false);
                 return;
             }
+            if (State.mode === 'standby') startLiveMicFlow();
+
             els.sweepMarkResult.classList.add('hidden');
+            State.sweepRoomFloorDba = State.smoothedDb;
             const started = AudioEngine.startAgeSweep(() => {
-                resetSweepUI();
+                resetSweepUI(true);
             });
             if (!started) {
                 showToast('Unable to start audio sweep on this device.');
@@ -4032,30 +4101,54 @@ function doGet(e) {
             els.heardSweepBtn.disabled = false;
 
             sweepUiTimer = setInterval(() => {
-                if (!State.sweepActive) return resetSweepUI();
+                if (!State.sweepActive) return resetSweepUI(false);
                 const elapsed = (performance.now() - State.sweepStartTime) / 1000;
-                const pct = Acoustics.clamp(elapsed / 10, 0, 1);
-                const hz = Math.round(12000 - pct * 8000);
+                const pct = Acoustics.clamp(elapsed / 12, 0, 1);
+                const hz = Math.round(8000 - pct * 6000);
                 State.sweepCurrentHz = hz;
+
+                if (State.smoothedDb > State.sweepObservedPeakDba) {
+                    State.sweepObservedPeakDba = State.smoothedDb;
+                }
+
                 els.sweepFreqReadout.textContent = `${(hz / 1000).toFixed(1)} kHz`;
                 els.sweepProgressBar.style.width = `${(pct * 100).toFixed(1)}%`;
+
+                // Live Mic-Verified Chime Output Feedback
+                if (els.sweepOutputLevelText) {
+                    const outDb = Math.round(State.sweepObservedPeakDba);
+                    if (outDb < 46) {
+                        els.sweepOutputLevelText.textContent = `Chime: ${outDb} dBA (Turn Vol Up!)`;
+                        els.sweepOutputLevelText.className = 'font-mono font-bold text-rose-400 shrink-0';
+                    } else if (outDb > 72) {
+                        els.sweepOutputLevelText.textContent = `Chime: ${outDb} dBA (Too Loud)`;
+                        els.sweepOutputLevelText.className = 'font-mono font-bold text-amber-300 shrink-0';
+                    } else {
+                        els.sweepOutputLevelText.textContent = `Chime: ${outDb} dBA (Good)`;
+                        els.sweepOutputLevelText.className = 'font-mono font-bold text-emerald-400 shrink-0';
+                    }
+                }
             }, 80);
         }
 
         function markSweepHeard() {
             if (!State.sweepActive) return;
             const hz = State.sweepCurrentHz;
+            const peakOut = Math.round(State.sweepObservedPeakDba);
+            State.lastSweepHeardHz = hz;
             AudioEngine.stopAgeSweep();
-            resetSweepUI();
+            resetSweepUI(false);
 
-            let bracket = '75+ benchmark';
-            if (hz >= 11000) bracket = 'Under 35 benchmark (sharp high-frequency pickup!)';
-            else if (hz >= 9000) bracket = '40s–50s benchmark';
-            else if (hz >= 6500) bracket = '60s–70s benchmark';
-            else bracket = '75+ / high-rolloff benchmark';
+            let interpretation = '';
+            if (hz >= 6500) interpretation = 'Sharp consonant clarity (well above the 2–4 kHz speech zone).';
+            else if (hz >= 4500) interpretation = 'Typical age-related upper roll-off, still clear of core speech consonants.';
+            else if (hz >= 3000) interpretation = 'Borderline speech-consonant zone ("s, f, th" live around 3–4 kHz) — worth monitoring or getting a baseline check.';
+            else interpretation = 'Deep inside the core speech zone (2–3 kHz) — strong candidate for a professional audiology exam.';
 
-            els.sweepMarkResult.textContent = `✋ First heard at ${(hz / 1000).toFixed(1)} kHz — matches ${bracket}`;
+            const volNote = peakOut > 0 ? ` (Phone chime measured at ~${peakOut} dBA)` : '';
+            els.sweepMarkResult.innerHTML = `<strong>✋ First Heard at ${(hz / 1000).toFixed(1)} kHz${volNote}:</strong> ${interpretation}`;
             els.sweepMarkResult.classList.remove('hidden');
+            updateCombinedDoctorGuidance();
         }
 
         // =====================================================================
@@ -4505,9 +4598,16 @@ function doGet(e) {
                 showToast('Reset "WHAT?!" spike counter.');
             });
             els.copyTvVerdictBtn.addEventListener('click', () => {
-                const summary = `SonicSense Living Room Audit: TV/Room L90 ${els.passiveTvFloorVal.textContent} | Clarity: ${els.passiveClarityVal.textContent} (${els.passiveClaritySub.textContent}) | "WHAT?!" Spikes: ${els.passiveShoutCountVal.textContent} — ${els.passiveFamilyVerdictText.textContent}`;
+                const sweepNote = State.lastSweepHeardHz ? `${(State.lastSweepHeardHz / 1000).toFixed(1)} kHz` : 'Not run yet';
+                const summary = [
+                    `SonicSense v4.3 Home Hearing & TV Check Summary`,
+                    `• Age Group Selected: ${State.viewerAgeGroup} (${els.ageCeilingTag.textContent})`,
+                    `• Part A (TV / Room Check): L90 Floor ${els.passiveTvFloorVal.textContent} | Audio Mix: ${els.passiveClarityVal.textContent} | "WHAT?!" Spikes: ${els.passiveShoutCountVal.textContent}`,
+                    `• Part B (Clarity Tone Sweep): First heard at ${sweepNote}`,
+                    `• Note: ${els.doctorGuidanceText.textContent.trim()}`
+                ].join('\n');
                 copyTextSafe(summary);
-                showToast('Copied Living Room Audit Card!');
+                showToast('Copied Home Check Summary for family or doctor!');
             });
             els.startAgeSweepBtn.addEventListener('click', toggleAgeSweep);
             els.heardSweepBtn.addEventListener('click', markSweepHeard);
