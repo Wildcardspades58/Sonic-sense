@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SonicSense v4.3 — Mobile Noise Meter & Acoustic Atlas</title>
+    <title>SonicSense v4.4 — Mobile Noise Meter & Acoustic Atlas</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -292,7 +292,7 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
                         <h1 class="text-sm font-extrabold tracking-tight text-white truncate">SonicSense</h1>
-                        <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">v4.3</span>
+                        <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">v4.4</span>
                     </div>
                     <div class="flex items-center gap-1.5 mt-0.5 h-4">
                         <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0 transition-colors"></span>
@@ -1250,16 +1250,16 @@
         </div>
     </div>
 
-    <!-- MODAL 5: "ARE MY PARENTS GOING DEAF?" — OLD-PERSON-PROOF HOME CHECK (v4.3) -->
+    <!-- MODAL 5: "ARE MY PARENTS GOING DEAF?" — SPEAKER + HEADPHONE L/R AUDIOMETRY SUITE (v4.4) -->
     <div id="familyModal" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="familyModalTitle">
-        <div class="modal-sheet bg-slate-900 border-t sm:border border-white/15 rounded-t-[2rem] sm:rounded-[2rem] sm:mb-4 max-h-[93dvh] flex flex-col shadow-2xl overflow-hidden">
+        <div class="modal-sheet bg-slate-900 border-t sm:border border-white/15 rounded-t-[2rem] sm:rounded-[2rem] sm:mb-4 max-h-[94dvh] flex flex-col shadow-2xl overflow-hidden">
             <div class="h-16 px-5 border-b border-white/10 flex items-center justify-between shrink-0">
                 <div>
                     <h2 id="familyModalTitle" class="text-base font-bold text-white flex items-center gap-2">
                         <span class="text-lg">📺</span>
                         <span>Home Hearing &amp; TV Check</span>
                     </h2>
-                    <p class="text-[11px] text-slate-400">Volume-Verified Living Room &amp; Speech-Clarity Check</p>
+                    <p class="text-[11px] text-slate-400">Volume-Calibrated Speaker &amp; Headphone L/R Check</p>
                 </div>
                 <button id="closeFamilyBtn" type="button" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 flex items-center justify-center">
                     <i data-lucide="x" class="w-4 h-4"></i>
@@ -1267,122 +1267,191 @@
             </div>
 
             <div class="p-4 space-y-3 overflow-y-auto overflow-x-hidden">
-                <!-- Clear Non-Medical Framing & Easy 2-Part Overview -->
-                <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-100 space-y-1">
-                    <div class="flex items-start gap-2">
-                        <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
-                        <p class="leading-snug"><strong>Informational Home Check (Not a Medical Diagnosis):</strong> Uses two simple checks—<em>Part A (TV Room Check)</em> and <em>Part B (Consonant Clarity Check)</em>—to help decide if booking an audiologist visit makes sense.</p>
-                    </div>
+                <!-- Clear Non-Medical Framing Banner -->
+                <div class="p-2.5 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-100 flex items-start gap-2">
+                    <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                    <p class="leading-snug"><strong>Informational Home Check (Not a Medical Diagnosis):</strong> Includes passive TV room monitoring plus a volume-calibrated <strong>Headphone L/R Pure-Tone Check</strong> to spot ear-to-ear differences before an audiologist visit.</p>
                 </div>
 
-                <!-- Listener Age Group Selector -->
+                <!-- 1. Viewer Age Group Selector -->
                 <div class="p-3 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-white">1. Select Viewer's Age Group</span>
+                        <span class="text-xs font-bold text-white">1. Viewer's Age Group</span>
                         <span id="ageCeilingTag" class="text-[11px] font-mono text-emerald-300">Comfort Target: ≤ 62 dBA</span>
                     </div>
                     <div class="grid grid-cols-4 gap-1.5 text-xs font-bold">
-                        <button type="button" data-age-group="u40" class="age-group-btn h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200">&lt; 40</button>
-                        <button type="button" data-age-group="40_59" class="age-group-btn h-9 rounded-xl bg-white/5 border border-white/10 text-slate-300">40–59</button>
-                        <button type="button" data-age-group="60_74" class="age-group-btn h-9 rounded-xl bg-white/5 border border-white/10 text-slate-300">60–74</button>
-                        <button type="button" data-age-group="75p" class="age-group-btn h-9 rounded-xl bg-white/5 border border-white/10 text-slate-300">75+</button>
+                        <button type="button" data-age-group="u40" class="age-group-btn h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200">&lt; 40</button>
+                        <button type="button" data-age-group="40_59" class="age-group-btn h-8 rounded-xl bg-white/5 border border-white/10 text-slate-300">40–59</button>
+                        <button type="button" data-age-group="60_74" class="age-group-btn h-8 rounded-xl bg-white/5 border border-white/10 text-slate-300">60–74</button>
+                        <button type="button" data-age-group="75p" class="age-group-btn h-8 rounded-xl bg-white/5 border border-white/10 text-slate-300">75+</button>
                     </div>
                 </div>
 
                 <!-- PART A: PASSIVE LIVING ROOM TV & SHOUT MONITOR -->
-                <div class="p-3.5 rounded-2xl bg-slate-950/85 border border-white/10 space-y-2.5">
+                <div class="p-3 rounded-2xl bg-slate-950/85 border border-white/10 space-y-2">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span>Part A: Passive TV &amp; Room Check</span>
+                            <span>Part A: Passive TV &amp; Room Monitor</span>
                         </span>
-                        <button id="resetShoutCounterBtn" type="button" class="text-[11px] font-semibold text-slate-400 hover:text-white underline">Reset Spikes</button>
+                        <button id="resetShoutCounterBtn" type="button" class="text-[10px] font-semibold text-slate-400 hover:text-white underline">Reset Spikes</button>
                     </div>
 
-                    <p id="passiveFamilyVerdictText" class="text-xs font-bold text-white leading-snug">
-                        Place phone on the coffee table while watching TV to passively check steady volume and speech clarity.
+                    <p id="passiveFamilyVerdictText" class="text-[11px] font-bold text-white leading-snug">
+                        Set phone on the coffee table while watching TV to passively monitor steady volume and speech clarity.
                     </p>
 
-                    <div class="grid grid-cols-3 gap-1.5 pt-0.5 text-center font-mono tabular-nums-strict">
-                        <div class="p-2 rounded-xl bg-white/[0.03] border border-white/5">
+                    <div class="grid grid-cols-3 gap-1.5 text-center font-mono tabular-nums-strict">
+                        <div class="p-1.5 rounded-xl bg-white/[0.03] border border-white/5">
                             <span class="text-[9px] text-slate-400 block">STEADY TV (L90)</span>
                             <span id="passiveTvFloorVal" class="text-xs font-extrabold text-amber-300">-- dBA</span>
-                            <span id="passiveTvCeilingStatus" class="text-[9px] text-slate-500 block mt-0.5">Waiting</span>
+                            <span id="passiveTvCeilingStatus" class="text-[9px] text-slate-500 block">Waiting</span>
                         </div>
-                        <div class="p-2 rounded-xl bg-white/[0.03] border border-white/5">
+                        <div class="p-1.5 rounded-xl bg-white/[0.03] border border-white/5">
                             <span class="text-[9px] text-slate-400 block">TV AUDIO MIX</span>
                             <span id="passiveClarityVal" class="text-xs font-extrabold text-sky-300">--</span>
-                            <span id="passiveClaritySub" class="text-[9px] text-slate-500 block mt-0.5">Speech/Bass</span>
+                            <span id="passiveClaritySub" class="text-[9px] text-slate-500 block">Speech/Bass</span>
                         </div>
-                        <div class="p-2 rounded-xl bg-white/[0.03] border border-white/5">
+                        <div class="p-1.5 rounded-xl bg-white/[0.03] border border-white/5">
                             <span class="text-[9px] text-slate-400 block">"WHAT?!" SPIKES</span>
                             <span id="passiveShoutCountVal" class="text-xs font-extrabold text-rose-400">0</span>
-                            <span id="passiveLombardDelta" class="text-[9px] text-slate-500 block mt-0.5">+0 dB creep</span>
+                            <span id="passiveLombardDelta" class="text-[9px] text-slate-500 block">+0 dB creep</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- PART B: OLD-PERSON-PROOF CONSONANT & AGE CLARITY SWEEP (8 kHz -> 2 kHz) -->
-                <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <h3 class="text-xs font-extrabold text-white">Part B: Speech-Clarity Tone Sweep (8 → 2 kHz)</h3>
-                            <p class="text-[11px] text-slate-300 leading-snug mt-0.5">
-                                <strong>1.</strong> Mute TV &amp; set phone volume to <strong>~50%</strong>.<br>
-                                <strong>2.</strong> Hold phone at <strong>arm's length</strong>, tap Start, and tap the big green button the instant you hear the tone.
+                <!-- PART B: MODE SWITCHER (Speaker Sweep vs. Headphone L/R Pure-Tone Check) -->
+                <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-white">Part B: Hearing Clarity Check</span>
+                        <div class="inline-flex p-0.5 rounded-xl bg-slate-950 border border-white/10 text-[11px] font-bold">
+                            <button type="button" id="partBTabHeadphoneBtn" class="h-7 px-2.5 rounded-lg bg-indigo-500/25 text-indigo-200 transition-colors">🎧 Headphones L/R</button>
+                            <button type="button" id="partBTabSpeakerBtn" class="h-7 px-2.5 rounded-lg text-slate-400 hover:text-white transition-colors">🔊 Speaker Sweep</button>
+                        </div>
+                    </div>
+
+                    <!-- TAB 1: HEADPHONE L/R PURE-TONE CHECK (DOCTOR-OFFICE STAIRCASE) -->
+                    <div id="headphoneCheckPane" class="space-y-2.5">
+                        <!-- Step 1: Volume & Quiet-Room Calibration Guard -->
+                        <div class="p-2.5 rounded-xl bg-slate-950/90 border border-indigo-400/25 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold text-indigo-200">Step 1: Verify Device Volume &amp; Quiet Room</span>
+                                <span id="hpRoomStatusBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Room OK</span>
+                            </div>
+                            <p class="text-[10px] text-slate-300 leading-snug">
+                                Put on headphones in a quiet room. Play the <strong>1 kHz Reference Whisper</strong> and adjust your phone's physical volume buttons until it sounds like a <strong>soft, barely-there whisper</strong>—then tap <em>Volume Set ✓</em>.
                             </p>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button id="hpTestLeftBtn" type="button" class="h-8 px-2 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-sky-200 font-bold text-[11px]">
+                                    ◀ Test Left
+                                </button>
+                                <button id="hpTestRightBtn" type="button" class="h-8 px-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/35 text-rose-200 font-bold text-[11px]">
+                                    Test Right ▶
+                                </button>
+                                <button id="hpRefWhisperBtn" type="button" class="h-8 px-2 rounded-lg bg-indigo-500/25 hover:bg-indigo-500/35 border border-indigo-400/40 text-indigo-100 font-bold text-[11px]">
+                                    🔊 1kHz Ref
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/5">
+                                <span id="hpVolCalStatus" class="text-[10px] text-amber-300 font-semibold">Volume not confirmed yet</span>
+                                <button id="hpConfirmVolBtn" type="button" class="h-7 px-2.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-[10px] font-extrabold shrink-0">
+                                    Volume Set ✓
+                                </button>
+                            </div>
                         </div>
-                        <span id="sweepFreqReadout" class="font-mono tabular-nums-strict text-xs font-extrabold text-indigo-300 shrink-0">Ready</span>
-                    </div>
 
-                    <!-- Live Mic-Verified Loudness & Quiet-Room Gate Pill -->
-                    <div id="sweepEnvCheckPill" class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-white/10 text-[11px] flex items-center justify-between gap-2">
-                        <span id="sweepRoomStatusText" class="text-slate-300 truncate">Room Check: Waiting for mic...</span>
-                        <span id="sweepOutputLevelText" class="font-mono font-bold text-sky-300 shrink-0">Chime: --</span>
-                    </div>
+                        <!-- Step 2: Automated Randomized Staircase Test -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between text-[11px]">
+                                <span id="hpTestProgressLabel" class="font-bold text-slate-200">Step 2: Randomized L/R Tone Staircase</span>
+                                <span id="hpActiveEarBadge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-white/5 text-slate-400">500Hz–6kHz</span>
+                            </div>
 
-                    <!-- Synchronized Speech-Banana Frequency Progress Bar -->
-                    <div class="space-y-1">
-                        <div class="w-full h-3 rounded-full bg-slate-950 border border-white/10 overflow-hidden relative">
-                            <div id="sweepProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400 transition-[width] duration-100" style="width: 0%"></div>
+                            <div class="w-full h-2 rounded-full bg-slate-950 border border-white/10 overflow-hidden">
+                                <div id="hpTestProgressBar" class="h-full bg-indigo-400 transition-[width] duration-200" style="width: 0%"></div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <button id="startHpTestBtn" type="button" class="h-11 px-3 rounded-2xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                                    <i data-lucide="headphones" class="w-4 h-4"></i>
+                                    <span id="startHpTestLabel">Start L/R Test</span>
+                                </button>
+                                <button id="hpHearToneBtn" type="button" disabled class="h-11 px-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-white/5 disabled:text-slate-500 disabled:border-white/10 text-slate-950 border border-emerald-300 font-extrabold text-xs sm:text-sm shadow-lg transition-colors">
+                                    ✋ I HEAR A TONE
+                                </button>
+                            </div>
                         </div>
-                        <div class="grid grid-cols-4 text-[9px] font-mono text-slate-400 text-center">
-                            <span>8 kHz (Crisp)</span>
-                            <span>6 kHz (50s–60s)</span>
-                            <span>4 kHz ("s, f, th")</span>
-                            <span>2 kHz (Core Speech)</span>
+
+                        <!-- Mini Left (Blue X) vs Right (Red O) Audiogram Canvas -->
+                        <div id="audiogramContainer" class="hidden p-2.5 rounded-2xl bg-slate-950/90 border border-white/10 space-y-1.5">
+                            <div class="flex items-center justify-between text-[10px]">
+                                <span class="font-bold text-white">Home Pure-Tone Sensitivity Profile</span>
+                                <span class="font-mono"><span class="text-sky-400 font-bold">✕ Left</span> &nbsp; <span class="text-rose-400 font-bold">○ Right</span></span>
+                            </div>
+                            <div class="w-full h-[132px] rounded-xl bg-slate-900/90 border border-white/5 p-1.5">
+                                <canvas id="audiogramCanvas" class="w-full h-full block"></canvas>
+                            </div>
+                            <p id="hpAudiogramSummary" class="text-[11px] text-slate-200 leading-snug"></p>
                         </div>
                     </div>
 
-                    <!-- Oversized, High-Contrast Senior-Friendly Controls -->
-                    <div class="space-y-2 pt-0.5">
-                        <button id="startAgeSweepBtn" type="button" class="w-full h-11 px-4 rounded-2xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors">
-                            <i data-lucide="volume-2" class="w-4 h-4"></i>
-                            <span id="startAgeSweepLabel">Start 12-Second Clarity Sweep</span>
-                        </button>
+                    <!-- TAB 2: SPEAKER SWEEP (NO HEADPHONES NEEDED, 8 -> 2 kHz) -->
+                    <div id="speakerSweepPane" class="hidden space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <p class="text-[11px] text-slate-300 leading-snug">
+                                <strong>1.</strong> Mute TV &amp; set phone volume to <strong>~50%</strong>.<br>
+                                <strong>2.</strong> Hold phone at <strong>arm's length</strong>, tap Start, and tap the big green button as soon as you hear the chime.
+                            </p>
+                            <span id="sweepFreqReadout" class="font-mono tabular-nums-strict text-xs font-extrabold text-indigo-300 shrink-0">Ready</span>
+                        </div>
 
-                        <button id="heardSweepBtn" type="button" disabled class="w-full h-14 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-white/5 disabled:text-slate-500 disabled:border-white/10 text-slate-950 border border-emerald-300 font-extrabold text-base shadow-lg flex items-center justify-center gap-2 transition-colors">
-                            <span>✋ TAP HERE WHEN YOU HEAR IT</span>
-                        </button>
+                        <!-- Live Mic-Verified Loudness & Quiet-Room Gate Pill -->
+                        <div id="sweepEnvCheckPill" class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-white/10 text-[11px] flex items-center justify-between gap-2">
+                            <span id="sweepRoomStatusText" class="text-slate-300 truncate">Room Check: Waiting for mic...</span>
+                            <span id="sweepOutputLevelText" class="font-mono font-bold text-sky-300 shrink-0">Chime: --</span>
+                        </div>
+
+                        <div class="space-y-1">
+                            <div class="w-full h-3 rounded-full bg-slate-950 border border-white/10 overflow-hidden relative">
+                                <div id="sweepProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400 transition-[width] duration-100" style="width: 0%"></div>
+                            </div>
+                            <div class="grid grid-cols-4 text-[9px] font-mono text-slate-400 text-center">
+                                <span>8 kHz (Crisp)</span>
+                                <span>6 kHz (50s–60s)</span>
+                                <span>4 kHz ("s, f, th")</span>
+                                <span>2 kHz (Core Speech)</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <button id="startAgeSweepBtn" type="button" class="w-full h-10 px-4 rounded-2xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition-colors">
+                                <i data-lucide="volume-2" class="w-4 h-4"></i>
+                                <span id="startAgeSweepLabel">Start 12-Second Speaker Sweep</span>
+                            </button>
+
+                            <button id="heardSweepBtn" type="button" disabled class="w-full h-12 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-white/5 disabled:text-slate-500 disabled:border-white/10 text-slate-950 border border-emerald-300 font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 transition-colors">
+                                <span>✋ TAP HERE WHEN YOU HEAR IT</span>
+                            </button>
+                        </div>
+
+                        <div id="sweepMarkResult" class="hidden p-2.5 rounded-2xl bg-emerald-500/12 border border-emerald-400/35 text-[11px] text-emerald-100"></div>
                     </div>
-
-                    <div id="sweepMarkResult" class="hidden p-3 rounded-2xl bg-emerald-500/12 border border-emerald-400/35 text-xs text-emerald-100 space-y-1"></div>
                 </div>
 
                 <!-- COMBINED "SHOULD I SEE A DOCTOR?" SUMMARY CARD + 1-TAP COPY FOR DOCTOR -->
-                <div class="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-400/30 space-y-2">
+                <div class="p-3 rounded-2xl bg-sky-500/10 border border-sky-400/30 space-y-1.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-extrabold text-sky-200 flex items-center gap-1.5">
                             <i data-lucide="stethoscope" class="w-4 h-4 text-sky-400"></i>
                             <span>Next-Step Guidance</span>
                         </span>
-                        <button id="copyTvVerdictBtn" type="button" class="h-7 px-2.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-[11px] font-bold text-sky-100 flex items-center gap-1">
+                        <button id="copyTvVerdictBtn" type="button" class="h-7 px-2.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-[10px] font-bold text-sky-100 flex items-center gap-1">
                             <i data-lucide="copy" class="w-3 h-3"></i>
                             <span>Copy Notes for Doctor</span>
                         </button>
                     </div>
                     <p id="doctorGuidanceText" class="text-[11px] text-slate-200 leading-relaxed">
-                        Run <strong>Part A</strong> (TV room check) and <strong>Part B</strong> (12-second clarity sweep) to generate a plain-English summary you can share with family or an audiologist.
+                        Run <strong>Part A</strong> (TV room check) and <strong>Part B</strong> (Headphone L/R Check or Speaker Sweep) to generate a plain-English summary for family or an audiologist.
                     </p>
                 </div>
             </div>
@@ -1766,8 +1835,9 @@ function doGet(e) {
             hideDemoFilter: true,
             compareIds: [],
 
-            // Passive Family Living Room Suite (v4.1)
+            // Passive Family Living Room & Headphone L/R Suite (v4.4)
             viewerAgeGroup: 'u40',    // 'u40' | '40_59' | '60_74' | '75p'
+            partBMode: 'headphone',   // 'headphone' | 'speaker'
             passiveShoutCount: 0,
             lastShoutSpikeTime: 0,
             passiveLombardCreep: 0,
@@ -1779,6 +1849,14 @@ function doGet(e) {
             lastSweepHeardHz: null,
             sweepOsc: null,
             sweepCtx: null,
+
+            // Headphone L/R Pure-Tone Audiometry Screening State
+            hpVolCalibrated: false,
+            hpTestRunning: false,
+            hpResults: null,          // { left: {500,1000,2000,4000,6000}, right: {...} }
+            hpCurrentTrial: null,     // { ear, hz, levelDb, heard }
+            hpTimerId: null,
+            hpCtx: null,
 
             // Quiet Room 5s Auto-Calibration
             isAutoCalibrating: false,
@@ -2235,7 +2313,49 @@ function doGet(e) {
             }
         }
 
-        return { enumerateMics, startLiveMic, startSimulation, stop, sampleFrame, startAgeSweep, stopAgeSweep };
+        // Play a stereo-panned pure tone at relative dB attenuation (0 dB = max safe cap, -50 dB = whisper)
+        function playStereoTone(ear, hz, relDb, durationSec = 0.85) {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!State.hpCtx || State.hpCtx.state === 'closed') {
+                    State.hpCtx = new AudioCtx();
+                }
+                const ctx = State.hpCtx;
+                if (ctx.state === 'suspended') ctx.resume();
+
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(hz, ctx.currentTime);
+
+                // Convert relative dB (-55..0 dB) into linear gain capped at 0.18 for hearing safety
+                const clampedRel = Acoustics.clamp(relDb, -55, 0);
+                const linearGain = 0.18 * Math.pow(10, clampedRel / 20);
+
+                gain.gain.setValueAtTime(0.00001, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(Math.max(0.00002, linearGain), ctx.currentTime + 0.06);
+                gain.gain.setValueAtTime(Math.max(0.00002, linearGain), ctx.currentTime + durationSec - 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + durationSec);
+
+                osc.connect(gain);
+                if (typeof ctx.createStereoPanner === 'function') {
+                    const panner = ctx.createStereoPanner();
+                    panner.pan.setValueAtTime(ear === 'left' ? -1 : (ear === 'right' ? 1 : 0), ctx.currentTime);
+                    gain.connect(panner);
+                    panner.connect(ctx.destination);
+                } else {
+                    gain.connect(ctx.destination);
+                }
+
+                osc.start();
+                osc.stop(ctx.currentTime + durationSec + 0.03);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        return { enumerateMics, startLiveMic, startSimulation, stop, sampleFrame, startAgeSweep, stopAgeSweep, playStereoTone };
     })();
 
     const StorageAndSync = (() => {
@@ -2749,6 +2869,27 @@ function doGet(e) {
             passiveShoutCountVal: $('passiveShoutCountVal'),
             passiveLombardDelta: $('passiveLombardDelta'),
             copyTvVerdictBtn: $('copyTvVerdictBtn'),
+            partBTabHeadphoneBtn: $('partBTabHeadphoneBtn'),
+            partBTabSpeakerBtn: $('partBTabSpeakerBtn'),
+            headphoneCheckPane: $('headphoneCheckPane'),
+            speakerSweepPane: $('speakerSweepPane'),
+
+            hpRoomStatusBadge: $('hpRoomStatusBadge'),
+            hpTestLeftBtn: $('hpTestLeftBtn'),
+            hpTestRightBtn: $('hpTestRightBtn'),
+            hpRefWhisperBtn: $('hpRefWhisperBtn'),
+            hpVolCalStatus: $('hpVolCalStatus'),
+            hpConfirmVolBtn: $('hpConfirmVolBtn'),
+            hpTestProgressLabel: $('hpTestProgressLabel'),
+            hpActiveEarBadge: $('hpActiveEarBadge'),
+            hpTestProgressBar: $('hpTestProgressBar'),
+            startHpTestBtn: $('startHpTestBtn'),
+            startHpTestLabel: $('startHpTestLabel'),
+            hpHearToneBtn: $('hpHearToneBtn'),
+            audiogramContainer: $('audiogramContainer'),
+            audiogramCanvas: $('audiogramCanvas'),
+            hpAudiogramSummary: $('hpAudiogramSummary'),
+
             sweepFreqReadout: $('sweepFreqReadout'),
             sweepProgressBar: $('sweepProgressBar'),
             sweepRoomStatusText: $('sweepRoomStatusText'),
@@ -3214,7 +3355,16 @@ function doGet(e) {
                 }
                 els.passiveFamilyVerdictText.textContent = verdict;
 
-                // Update Part B Room Quietness Indicator when sweep is idle
+                // Update Part B Room Quietness Indicators (Speaker & Headphone modes)
+                if (els.hpRoomStatusBadge) {
+                    if (db <= 46) {
+                        els.hpRoomStatusBadge.textContent = `Room Quiet (${Math.round(db)} dBA)`;
+                        els.hpRoomStatusBadge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300';
+                    } else {
+                        els.hpRoomStatusBadge.textContent = `Noisy (${Math.round(db)} dBA) — Quiet Room`;
+                        els.hpRoomStatusBadge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300';
+                    }
+                }
                 if (!State.sweepActive && els.sweepRoomStatusText) {
                     State.sweepRoomFloorDba = db;
                     if (db <= 48) {
@@ -4045,20 +4195,298 @@ function doGet(e) {
             renderThrottledContextUI();
         }
 
+        function setPartBTab(mode) {
+            State.partBMode = mode;
+            const isHp = mode === 'headphone';
+            els.partBTabHeadphoneBtn.className = isHp
+                ? 'h-7 px-2.5 rounded-lg bg-indigo-500/25 text-indigo-200 transition-colors'
+                : 'h-7 px-2.5 rounded-lg text-slate-400 hover:text-white transition-colors';
+            els.partBTabSpeakerBtn.className = !isHp
+                ? 'h-7 px-2.5 rounded-lg bg-indigo-500/25 text-indigo-200 transition-colors'
+                : 'h-7 px-2.5 rounded-lg text-slate-400 hover:text-white transition-colors';
+            els.headphoneCheckPane.classList.toggle('hidden', !isHp);
+            els.speakerSweepPane.classList.toggle('hidden', isHp);
+            if (isHp && State.hpResults) drawAudiogram();
+        }
+
+        // Randomized Modified Hughson-Westlake Headphone L/R Staircase (500, 1000, 2000, 4000, 6000 Hz)
+        function stopHeadphoneTest(completed = false) {
+            State.hpTestRunning = false;
+            State.hpCurrentTrial = null;
+            if (State.hpTimerId) { clearTimeout(State.hpTimerId); State.hpTimerId = null; }
+            els.startHpTestLabel.textContent = completed ? 'Re-Run L/R Test' : 'Start L/R Test';
+            els.startHpTestBtn.className = 'h-11 px-3 rounded-2xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition-colors';
+            els.hpHearToneBtn.disabled = true;
+            els.hpActiveEarBadge.textContent = completed ? 'Complete ✓' : '500Hz–6kHz';
+        }
+
+        function startHeadphoneTest() {
+            if (State.hpTestRunning) {
+                stopHeadphoneTest(false);
+                return;
+            }
+            if (!State.hpVolCalibrated) {
+                showToast('First play "1kHz Ref", set volume to a soft whisper, and tap "Volume Set ✓".', 4500);
+                AudioEngine.playStereoTone('both', 1000, -38, 1.0);
+                return;
+            }
+            if (State.sweepActive) { AudioEngine.stopAgeSweep(); resetSweepUI(false); }
+
+            State.hpTestRunning = true;
+            els.startHpTestLabel.textContent = 'Stop Test';
+            els.startHpTestBtn.className = 'h-11 px-3 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition-colors';
+            els.hpHearToneBtn.disabled = false;
+            els.audiogramContainer.classList.add('hidden');
+
+            // Build randomized queue of 10 ear+frequency tracks (5 frequencies x 2 ears) + 2 silent catch trials
+            const freqs = [500, 1000, 2000, 4000, 6000];
+            const tracks = [];
+            ['left', 'right'].forEach(ear => {
+                freqs.forEach(hz => {
+                    tracks.push({ ear, hz, levelDb: -25, step: 0, thresholdDb: null, isCatch: false });
+                });
+            });
+            // Shuffle order so ears & pitches are unpredictable like a clinic
+            for (let i = tracks.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [tracks[i], tracks[j]] = [tracks[j], tracks[i]];
+            }
+            // Insert 2 silent catch trials at indices 3 and 7
+            tracks.splice(3, 0, { ear: 'catch', hz: 0, levelDb: -55, step: 0, thresholdDb: 0, isCatch: true });
+            tracks.splice(7, 0, { ear: 'catch', hz: 0, levelDb: -55, step: 0, thresholdDb: 0, isCatch: true });
+
+            const results = { left: {}, right: {} };
+            let idx = 0;
+            let falsePositives = 0;
+
+            const runNextStep = () => {
+                if (!State.hpTestRunning) return;
+                if (idx >= tracks.length) {
+                    State.hpResults = { ...results, falsePositives };
+                    stopHeadphoneTest(true);
+                    els.hpTestProgressBar.style.width = '100%';
+                    els.hpTestProgressLabel.textContent = 'Step 2: L/R Audiogram Complete';
+                    renderHeadphoneResults();
+                    return;
+                }
+
+                const tr = tracks[idx];
+                const pct = Math.round((idx / tracks.length) * 100);
+                els.hpTestProgressBar.style.width = `${pct}%`;
+                els.hpTestProgressLabel.textContent = `Testing ${idx + 1} of ${tracks.length} — Listen closely...`;
+                els.hpActiveEarBadge.textContent = 'Random Ear & Pitch';
+
+                State.hpCurrentTrial = { ...tr, heard: false, falseTap: false };
+
+                // Randomized pre-tone pause (900ms - 2100ms) so listener can't guess rhythm
+                const preDelay = 900 + Math.random() * 1200;
+                State.hpTimerId = setTimeout(() => {
+                    if (!State.hpTestRunning) return;
+                    if (!tr.isCatch) {
+                        AudioEngine.playStereoTone(tr.ear, tr.hz, tr.levelDb, 0.85);
+                    }
+
+                    // 1.9s response window after tone onset
+                    State.hpTimerId = setTimeout(() => {
+                        if (!State.hpTestRunning) return;
+                        const wasHeard = State.hpCurrentTrial?.heard;
+
+                        if (tr.isCatch) {
+                            if (wasHeard) falsePositives++;
+                            idx++;
+                            runNextStep();
+                            return;
+                        }
+
+                        // Modified Hughson-Westlake bracketing (Down 10 dB if heard, Up 5 dB if missed, max 3 passes per freq)
+                        tr.step += 1;
+                        if (wasHeard) {
+                            tr.thresholdDb = tr.levelDb;
+                            if (tr.step >= 3 || tr.levelDb <= -50) {
+                                results[tr.ear][tr.hz] = tr.thresholdDb;
+                                idx++;
+                            } else {
+                                tr.levelDb = Math.max(-50, tr.levelDb - 10);
+                            }
+                        } else {
+                            if (tr.step >= 3 || tr.levelDb >= -5) {
+                                results[tr.ear][tr.hz] = tr.thresholdDb !== null ? tr.thresholdDb : 0;
+                                idx++;
+                            } else {
+                                tr.levelDb = Math.min(-5, tr.levelDb + 5);
+                            }
+                        }
+                        runNextStep();
+                    }, 1900);
+                }, preDelay);
+            };
+
+            runNextStep();
+        }
+
+        function handleHpHearButton() {
+            if (!State.hpTestRunning || !State.hpCurrentTrial) return;
+            State.hpCurrentTrial.heard = true;
+            showToast('Recorded ✓', 900);
+        }
+
+        function renderHeadphoneResults() {
+            if (!State.hpResults) return;
+            els.audiogramContainer.classList.remove('hidden');
+            drawAudiogram();
+
+            const freqs = [500, 1000, 2000, 4000, 6000];
+            let maxAsym = 0;
+            let maxAsymHz = 0;
+            let highFreqDrop = false;
+
+            freqs.forEach(hz => {
+                const l = State.hpResults.left[hz] ?? -35;
+                const r = State.hpResults.right[hz] ?? -35;
+                const diff = Math.abs(l - r);
+                if (diff > maxAsym) { maxAsym = diff; maxAsymHz = hz; }
+                if (hz >= 4000 && (l >= -15 || r >= -15)) highFreqDrop = true;
+            });
+
+            let summary = '';
+            if (maxAsym >= 15) {
+                const weakerEar = (State.hpResults.left[maxAsymHz] > State.hpResults.right[maxAsymHz]) ? 'Left' : 'Right';
+                summary = `⚠️ Notable Ear-to-Ear Difference: ${weakerEar} ear needed +${maxAsym} dB more volume at ${maxAsymHz >= 1000 ? (maxAsymHz / 1000) + ' kHz' : maxAsymHz + ' Hz'}. Even simple earwax or fluid can cause this—worth an ear/hearing check.`;
+            } else if (highFreqDrop) {
+                summary = `High-Frequency Roll-Off (4–6 kHz): Both ears required noticeably higher volume for crisp consonant pitches compared to 500 Hz–1 kHz.`;
+            } else {
+                summary = `Balanced Left & Right Response: Both ears tracked closely across 500 Hz – 6 kHz with no major ear-to-ear asymmetry.`;
+            }
+            if (State.hpResults.falsePositives >= 2) {
+                summary += ` (Note: ${State.hpResults.falsePositives} taps occurred during silent pauses — re-test slowly if unsure.)`;
+            }
+            els.hpAudiogramSummary.textContent = summary;
+            updateCombinedDoctorGuidance();
+        }
+
+        function drawAudiogram() {
+            const canvas = els.audiogramCanvas;
+            if (!canvas || !State.hpResults) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                canvas.width = Math.round(rect.width * dpr);
+                canvas.height = Math.round(rect.height * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            if (!w || !h) return;
+            ctx.clearRect(0, 0, w, h);
+
+            const padL = 34 * dpr, padR = 16 * dpr, padT = 14 * dpr, padB = 20 * dpr;
+            const plotW = w - padL - padR;
+            const plotH = h - padT - padB;
+            const freqs = [500, 1000, 2000, 4000, 6000];
+            const labels = ['500', '1k', '2k', '4k', '6k'];
+
+            // Grid lines (-50 dB whisper at top -> 0 dB loud at bottom, matching clinical audiograms)
+            ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+            ctx.lineWidth = 1;
+            ctx.font = `${9 * dpr}px JetBrains Mono, monospace`;
+            ctx.fillStyle = '#94a3b8';
+
+            [0, 0.5, 1].forEach((frac, i) => {
+                const y = padT + frac * plotH;
+                ctx.beginPath();
+                ctx.moveTo(padL, y);
+                ctx.lineTo(padL + plotW, y);
+                ctx.stroke();
+                const lbl = i === 0 ? 'Soft' : (i === 1 ? 'Med' : 'Loud');
+                ctx.fillText(lbl, 4 * dpr, y + 3 * dpr);
+            });
+
+            freqs.forEach((hz, idx) => {
+                const x = padL + (idx / (freqs.length - 1)) * plotW;
+                ctx.beginPath();
+                ctx.moveTo(x, padT);
+                ctx.lineTo(x, padT + plotH);
+                ctx.stroke();
+                ctx.fillText(labels[idx], x - 8 * dpr, h - 4 * dpr);
+            });
+
+            const mapY = relDb => {
+                // -50 dB -> top (0), 0 dB -> bottom (1)
+                const norm = Acoustics.clamp((relDb + 50) / 50, 0, 1);
+                return padT + norm * plotH;
+            };
+
+            // Plot Left Ear (Sky Blue Line + X markers)
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2 * dpr;
+            ctx.beginPath();
+            freqs.forEach((hz, idx) => {
+                const x = padL + (idx / (freqs.length - 1)) * plotW;
+                const y = mapY(State.hpResults.left[hz] ?? -35);
+                if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            freqs.forEach((hz, idx) => {
+                const x = padL + (idx / (freqs.length - 1)) * plotW;
+                const y = mapY(State.hpResults.left[hz] ?? -35);
+                const r = 4 * dpr;
+                ctx.beginPath();
+                ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r);
+                ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r);
+                ctx.stroke();
+            });
+
+            // Plot Right Ear (Rose Red Line + O markers)
+            ctx.strokeStyle = '#fb7185';
+            ctx.beginPath();
+            freqs.forEach((hz, idx) => {
+                const x = padL + (idx / (freqs.length - 1)) * plotW;
+                const y = mapY(State.hpResults.right[hz] ?? -35);
+                if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            freqs.forEach((hz, idx) => {
+                const x = padL + (idx / (freqs.length - 1)) * plotW;
+                const y = mapY(State.hpResults.right[hz] ?? -35);
+                ctx.beginPath();
+                ctx.arc(x, y, 4.5 * dpr, 0, Math.PI * 2);
+                ctx.stroke();
+            });
+        }
+
         function updateCombinedDoctorGuidance(l90 = null, ceiling = 62, isMuffled = false) {
             if (!els.doctorGuidanceText) return;
             const heardHz = State.lastSweepHeardHz;
             const highTv = l90 !== null && l90 > ceiling && !isMuffled;
             const lowSweep = heardHz !== null && heardHz <= 4200;
 
-            if (lowSweep && highTv) {
-                els.doctorGuidanceText.innerHTML = `<strong class="text-amber-300">Worth Scheduling a Hearing Check:</strong> Both clues point to possible high-frequency consonant roll-off—steady TV volume was elevated (${l90.toFixed(0)} dBA) and the clarity chime wasn't heard until <strong>${(heardHz / 1000).toFixed(1)} kHz</strong> (inside the 2–4 kHz speech consonant zone). Consider booking a baseline exam with an audiologist.`;
+            let hpFlag = '';
+            if (State.hpResults) {
+                const freqs = [500, 1000, 2000, 4000, 6000];
+                let maxAsym = 0, highDrop = false;
+                freqs.forEach(hz => {
+                    const l = State.hpResults.left[hz] ?? -35;
+                    const r = State.hpResults.right[hz] ?? -35;
+                    if (Math.abs(l - r) > maxAsym) maxAsym = Math.abs(l - r);
+                    if (hz >= 4000 && (l >= -15 || r >= -15)) highDrop = true;
+                });
+                if (maxAsym >= 15) hpFlag = 'asym';
+                else if (highDrop) hpFlag = 'highdrop';
+                else hpFlag = 'ok';
+            }
+
+            if (hpFlag === 'asym') {
+                els.doctorGuidanceText.innerHTML = `<strong class="text-amber-300">Schedule an Ear &amp; Hearing Check:</strong> Your Headphone L/R check showed a <strong>≥15 dB difference between Left and Right ears</strong>. That can be caused by simple earwax buildup or unilateral hearing changes—an audiologist or ENT can check both in minutes.`;
+            } else if (hpFlag === 'highdrop' || (lowSweep && highTv)) {
+                els.doctorGuidanceText.innerHTML = `<strong class="text-amber-300">Worth Scheduling a Baseline Audiology Exam:</strong> Both your room TV check and high-frequency consonant test (4–6 kHz) suggest reduced clarity on soft high-pitched speech sounds. A quick professional hearing test will give you exact answers.`;
             } else if (lowSweep) {
-                els.doctorGuidanceText.innerHTML = `<strong class="text-amber-300">Consider a Baseline Audiology Visit:</strong> The chime wasn't heard until <strong>${(heardHz / 1000).toFixed(1)} kHz</strong>. Double-check that your phone media volume was at least <strong>50%</strong> in a quiet room; if it was and you still missed 4–6 kHz, a quick clinical hearing screen is a smart next step.`;
-            } else if (heardHz !== null && heardHz > 4200 && highTv) {
-                els.doctorGuidanceText.innerHTML = `<strong class="text-sky-300">Likely Room Acoustics or TV Mix:</strong> You caught the clarity tone at <strong>${(heardHz / 1000).toFixed(1)} kHz</strong>, which suggests consonant pickup is intact. Try TV Dialogue Boost, moving closer, or reducing background room noise before worrying about hearing loss.`;
-            } else if (heardHz !== null) {
-                els.doctorGuidanceText.innerHTML = `<strong class="text-emerald-300">Looking Good on Both Checks:</strong> You heard the clarity sweep at <strong>${(heardHz / 1000).toFixed(1)} kHz</strong> (well above the core 2–4 kHz speech consonant band) and your room levels look comfortable.`;
+                els.doctorGuidanceText.innerHTML = `<strong class="text-amber-300">Consider a Baseline Audiology Visit:</strong> The speaker chime wasn't heard until <strong>${(heardHz / 1000).toFixed(1)} kHz</strong>. Double-check that phone media volume was at least <strong>50%</strong> in a quiet room, or run the <strong>Headphones L/R</strong> tab for a more accurate ear-by-ear check.`;
+            } else if (hpFlag === 'ok' && highTv) {
+                els.doctorGuidanceText.innerHTML = `<strong class="text-sky-300">Likely TV Audio Mix or Room Acoustics:</strong> Your Left and Right headphone check looked balanced across 500 Hz – 6 kHz! Try TV Dialogue Boost, captions, or lowering room background noise.`;
+            } else if (hpFlag === 'ok' || heardHz !== null) {
+                els.doctorGuidanceText.innerHTML = `<strong class="text-emerald-300">Looking Good on Home Checks:</strong> Speech-clarity tones were picked up cleanly and your room levels look comfortable.`;
             }
         }
 
@@ -4586,9 +5014,34 @@ function doGet(e) {
                 openModal(els.familyModal);
             });
             els.closeFamilyBtn.addEventListener('click', () => {
-                if (State.sweepActive) { AudioEngine.stopAgeSweep(); resetSweepUI(); }
+                if (State.sweepActive) { AudioEngine.stopAgeSweep(); resetSweepUI(false); }
+                if (State.hpTestRunning) stopHeadphoneTest(false);
                 closeModal(els.familyModal);
             });
+            els.partBTabHeadphoneBtn.addEventListener('click', () => setPartBTab('headphone'));
+            els.partBTabSpeakerBtn.addEventListener('click', () => setPartBTab('speaker'));
+
+            els.hpTestLeftBtn.addEventListener('click', () => {
+                AudioEngine.playStereoTone('left', 1000, -24, 0.7);
+                showToast('Playing Left-ear check chime...');
+            });
+            els.hpTestRightBtn.addEventListener('click', () => {
+                AudioEngine.playStereoTone('right', 1000, -24, 0.7);
+                showToast('Playing Right-ear check chime...');
+            });
+            els.hpRefWhisperBtn.addEventListener('click', () => {
+                AudioEngine.playStereoTone('both', 1000, -40, 1.2);
+                showToast('Adjust phone volume until this 1 kHz tone sounds like a soft whisper.');
+            });
+            els.hpConfirmVolBtn.addEventListener('click', () => {
+                State.hpVolCalibrated = true;
+                els.hpVolCalStatus.textContent = 'Volume Confirmed ✓ (Soft Whisper Reference)';
+                els.hpVolCalStatus.className = 'text-[10px] text-emerald-300 font-bold';
+                showToast('Headphone reference volume locked in!');
+            });
+            els.startHpTestBtn.addEventListener('click', startHeadphoneTest);
+            els.hpHearToneBtn.addEventListener('click', handleHpHearButton);
+
             els.ageGroupBtns.forEach(btn => btn.addEventListener('click', () => {
                 setViewerAgeGroup(btn.getAttribute('data-age-group'));
             }));
@@ -4598,16 +5051,20 @@ function doGet(e) {
                 showToast('Reset "WHAT?!" spike counter.');
             });
             els.copyTvVerdictBtn.addEventListener('click', () => {
-                const sweepNote = State.lastSweepHeardHz ? `${(State.lastSweepHeardHz / 1000).toFixed(1)} kHz` : 'Not run yet';
+                const sweepNote = State.lastSweepHeardHz ? `${(State.lastSweepHeardHz / 1000).toFixed(1)} kHz` : 'Not run';
+                const hpNote = State.hpResults
+                    ? `Left [500Hz:${State.hpResults.left[500]}dB, 1k:${State.hpResults.left[1000]}dB, 2k:${State.hpResults.left[2000]}dB, 4k:${State.hpResults.left[4000]}dB, 6k:${State.hpResults.left[6000]}dB] | Right [500Hz:${State.hpResults.right[500]}dB, 1k:${State.hpResults.right[1000]}dB, 2k:${State.hpResults.right[2000]}dB, 4k:${State.hpResults.right[4000]}dB, 6k:${State.hpResults.right[6000]}dB]`
+                    : 'Not run';
                 const summary = [
-                    `SonicSense v4.3 Home Hearing & TV Check Summary`,
-                    `• Age Group Selected: ${State.viewerAgeGroup} (${els.ageCeilingTag.textContent})`,
+                    `SonicSense v4.4 Home Hearing & TV Check Summary`,
+                    `• Viewer Age Group: ${State.viewerAgeGroup} (${els.ageCeilingTag.textContent})`,
                     `• Part A (TV / Room Check): L90 Floor ${els.passiveTvFloorVal.textContent} | Audio Mix: ${els.passiveClarityVal.textContent} | "WHAT?!" Spikes: ${els.passiveShoutCountVal.textContent}`,
-                    `• Part B (Clarity Tone Sweep): First heard at ${sweepNote}`,
-                    `• Note: ${els.doctorGuidanceText.textContent.trim()}`
+                    `• Part B1 (Headphones L/R Relative Thresholds): ${hpNote}`,
+                    `• Part B2 (Speaker Sweep): First heard at ${sweepNote}`,
+                    `• Guidance: ${els.doctorGuidanceText.textContent.trim()}`
                 ].join('\n');
                 copyTextSafe(summary);
-                showToast('Copied Home Check Summary for family or doctor!');
+                showToast('Copied complete Home Check Summary for doctor!');
             });
             els.startAgeSweepBtn.addEventListener('click', toggleAgeSweep);
             els.heardSweepBtn.addEventListener('click', markSweepHeard);
